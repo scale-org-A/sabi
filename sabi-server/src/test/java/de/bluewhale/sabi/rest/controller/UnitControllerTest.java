@@ -1,0 +1,170 @@
+/*
+ * Copyright (c) 2024 by Stefan Schubert under the MIT License (MIT).
+ * See project LICENSE file for the detailed terms and conditions.
+ */
+
+package de.bluewhale.sabi.rest.controller;
+
+import tools.jackson.databind.json.JsonMapper;
+import de.bluewhale.sabi.api.Endpoint;
+import de.bluewhale.sabi.mapper.ParameterMapper;
+import de.bluewhale.sabi.mapper.UnitMapper;
+import de.bluewhale.sabi.mapper.UserMapper;
+import de.bluewhale.sabi.model.ParameterTo;
+import de.bluewhale.sabi.model.UnitTo;
+import de.bluewhale.sabi.model.UserTo;
+import de.bluewhale.sabi.persistence.model.LocalizedUnitEntity;
+import de.bluewhale.sabi.persistence.model.ParameterEntity;
+import de.bluewhale.sabi.persistence.model.UnitEntity;
+import de.bluewhale.sabi.persistence.model.UserEntity;
+import de.bluewhale.sabi.persistence.repositories.LocalizedUnitRepository;
+import de.bluewhale.sabi.persistence.repositories.ParameterRepository;
+import de.bluewhale.sabi.persistence.repositories.UnitRepository;
+import de.bluewhale.sabi.persistence.repositories.UserRepository;
+import de.bluewhale.sabi.util.RestHelper;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.annotation.DirtiesContext;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.hamcrest.CoreMatchers.hasItem;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.mockito.BDDMockito.given;
+
+/**
+ * Demonstrate usage of the unit REST API.
+ * NOTICE: This test mocks the DAO persistent layer, as it was not meant to run as an integration test.
+ *
+ * @author Stefan Schubert
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers
+@Tag("ModuleTest")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+public class UnitControllerTest extends CommonTestController {
+// ------------------------------ FIELDS ------------------------------
+
+    final static String MOCKED_USER = "testsabi@bluewhale.de";
+
+    @MockitoBean
+    UnitRepository unitRepository;
+    @MockitoBean
+    LocalizedUnitRepository localizedUnitRepository;
+    @MockitoBean
+    ParameterRepository parameterRepository;
+    @MockitoBean
+    UserRepository userRepository;
+
+    @Autowired
+    UserMapper userMapper;
+
+    @Autowired
+    UnitMapper unitMapper;
+
+    @Autowired
+    ParameterMapper parameterMapper;
+
+    @Autowired
+    JsonMapper objectMapper;  // json mapper
+
+// -------------------------- OTHER METHODS --------------------------
+
+    @Test
+    public void testListAvailableUnits() throws Exception {
+        // given some Testdata via mocking
+        UserTo userTo = new UserTo(MOCKED_USER,"MockerUser","pw123");
+        userTo.setId(1L);
+
+        UserEntity userEntity = userMapper.mapUserTo2Entity(userTo);
+
+        given(this.userRepository.getByEmail(MOCKED_USER)).willReturn(userEntity);
+
+        UnitTo unitTo = testDataFactory.getTestUnitTo();
+
+        UnitEntity unitEntity = unitMapper.mapUnitToEntity(unitTo);
+        LocalizedUnitEntity localizedUnitEntity = new LocalizedUnitEntity();
+        localizedUnitEntity.setUnitId(unitEntity.getId());
+        localizedUnitEntity.setDescription(unitTo.getDescription());
+        localizedUnitEntity.setLanguage("en");
+        unitEntity.setLocalizedUnitEntities(List.of(localizedUnitEntity));
+
+        List<UnitEntity> unitEntityList = new ArrayList<UnitEntity>();
+        unitEntityList.add(unitEntity);
+
+        given(this.unitRepository.findAll()).willReturn(unitEntityList);
+        given(this.localizedUnitRepository.findByLanguageAndUnitId("en", unitEntity.getId())).willReturn(localizedUnitEntity);
+
+
+        // and we need a valid authentication token for our mocked user
+        String authToken = tokenAuthService.createAuthorizationTokenFor(MOCKED_USER);
+
+        // when this authorized user requests the unit list
+        HttpHeaders authedHttpHeader = RestHelper.prepareAuthedHttpHeader(authToken);
+
+        // Notice the that the controller defines a list, the rest-template will get it as array.
+        ResponseEntity<String> responseEntity = restClient.get()
+                .uri(Endpoint.UNITS +"/list/en")
+                .headers(headers -> headers.addAll(authedHttpHeader))  // Set headers
+                .retrieve()  // Executes the request and retrieves the response
+                .onStatus(status -> status.value() != 202, (request, response) -> {
+                    // then we should get a 202 as result.
+                    throw new RuntimeException("Retrieved wrong status code: " + response.getStatusCode());
+                })
+                .toEntity(String.class);  // Converts the response to a ResponseEntity
+
+        // and we should get our test measurement
+        UnitTo[] myObjects = objectMapper.readValue(responseEntity.getBody(), UnitTo[].class);
+        assertThat(Arrays.asList(myObjects), hasItem(unitTo));
+    }
+
+    @Test
+    public void testFetchUnitParameterInfo() throws Exception {
+        // Given
+        Long usersTankID = 1l;
+
+        // and some mocked data
+        UserTo userTo = new UserTo(MOCKED_USER,"MockerUser","pw123");
+        userTo.setId(1L);
+
+        UserEntity userEntity = userMapper.mapUserTo2Entity(userTo);
+
+        given(this.userRepository.getByEmail(MOCKED_USER)).willReturn(userEntity);
+
+        ParameterTo parameterTo = testDataFactory.getTestParameterTo();
+        ParameterEntity parameterEntity = parameterMapper.mapParameterTo2Entity(parameterTo);
+
+        given(this.parameterRepository.findByBelongingUnitIdEquals(testDataFactory.getTestUnitTo().getId())).willReturn(parameterEntity);
+
+        // and we need a valid authentication token for our mocked user
+        String authToken = tokenAuthService.createAuthorizationTokenFor(MOCKED_USER);
+
+        // When this authorized user, requests detail parameter for a specific unit
+
+        HttpHeaders authedHttpHeader = RestHelper.prepareAuthedHttpHeader(authToken);
+
+        // Notice the that the controller defines a list, the rest-template will get it as array.
+        ResponseEntity<String> responseEntity = restClient.get()
+                .uri(Endpoint.UNITS + "/parameter/" + parameterEntity.getBelongingUnitId() + "/en")
+                .headers(headers -> headers.addAll(authedHttpHeader))  // Set headers
+                .retrieve()  // Executes the request and retrieves the response
+                .onStatus(status -> status.value() != 202, (request, response) -> {
+                    // then we should get a 202 as result.
+                    throw new RuntimeException("Retrieved wrong status code: " + response.getStatusCode());
+                })
+                .toEntity(String.class);  // Converts the response to a ResponseEntity
+
+        // and we should get our pre-stored test parameter
+        ParameterTo storedParameter = objectMapper.readValue(responseEntity.getBody(), ParameterTo.class);
+        assertThat("Prestored data changed?", storedParameter.getId().equals(parameterEntity.getId()));
+    }
+
+}

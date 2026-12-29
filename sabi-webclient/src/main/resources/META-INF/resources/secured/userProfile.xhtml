@@ -1,0 +1,592 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  - Copyright (c) 2024 by Stefan Schubert under the MIT License (MIT).
+  - See project LICENSE file for the detailed terms and conditions.
+  -->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui" xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:pe="http://primefaces.org/ui/extensions">
+
+<f:metadata>
+    <f:view locale="#{userSession.locale}" language="#{userSession.language}" contentType="text/html" encoding="utf-8"/>
+</f:metadata>
+
+<h:head>
+    <title>SABI - Seawater Aquarium Business Intelligence</title>
+</h:head>
+
+<h:body>
+    <ui:composition template="/template/masterLayout.xhtml">
+
+        <ui:define name="metadata">
+            <!-- will be added to f:metadata section of the master template -->
+            <f:viewAction action="#{applicationInfo.fetchMotd}"/>
+        </ui:define>
+
+        <ui:define name="content">
+            <ui:remove>
+                <!--  DO not include calling gravatar here, as this might violate the promise not to pass
+                      any personal data to 3rd parties. -->
+            </ui:remove>
+
+            <p:panel header="#{msg['userprofile.h']} #{userSession.userName}">
+
+                <p:outputPanel>
+                    <h:form id="localeswitcher">
+                        <p:panelGrid columns="3" styleClass="ui-fluid center ui-noborder">
+
+                            <p:outputLabel for="localeselection" value="#{msg['userprofile.localechoice.l']}"/>
+                            <p:selectOneMenu id="localeselection"
+                                             value="#{userProfileView.selectedLocale}"
+                                             widgetVar="n" var="c">
+                                <pe:convertLocale/>
+                                <f:selectItems value="#{userProfileView.supportedLocales}"
+                                               var="n"
+                                               itemValue="#{n.locale}"
+                                               itemLabel="#{n.locale.displayLanguage}"
+                                />
+
+                                <p:column>
+                                    <img src="#{resource[userProfileView.getFlagResource(c)]}"
+                                         alt="#{c.getLanguage()}-Lang Flag"
+                                         width="24px" height="24px"/>
+                                </p:column>
+                                <p:column>
+                                    <h:outputText value="#{c.displayLanguage}"/>
+                                </p:column>
+
+                            </p:selectOneMenu>
+
+                            <p:commandButton id="updateLocale"
+                                             value="#{msg['common.save.b']}"
+                                             ajax="false"
+                                             action="#{userProfileView.save}"/>
+
+                        </p:panelGrid>
+
+                        <p:panelGrid columns="3" styleClass="ui-fluid center ui-noborder">
+
+                            <p:outputLabel for="darkModeToggle" value="#{msg['userprofile.darkmode.l']}"/>
+                            <p:selectBooleanCheckbox id="darkModeToggle"
+                                                     value="#{userProfileView.darkModeActive}"/>
+                            <p:commandButton id="saveDarkMode"
+                                             value="#{msg['common.save.b']}"
+                                             ajax="false"
+                                             action="#{userProfileView.save}"/>
+
+                        </p:panelGrid>
+
+                        <p:messages id="msg1" for="profileupdate" showDetail="true" closable="true">
+                            <p:autoUpdate/>
+                        </p:messages>
+
+                    </h:form>
+
+
+                    <p:divider align="center"/>
+                    <p:spacer width="10px"/>
+
+                    <h:form id="pwreset">
+                        <p:button value="#{msg['userprofile.pwchange.l']}" outcome="/pwreset"/>
+                    </h:form>
+
+                    <p:divider align="center"/>
+                    <p:spacer width="10px"/>
+
+                    <p:panel header="#{msg['userprofile.reminderinfo.h']}">
+
+                        <p:outputLabel escape="false" value="#{msg['userprofile.reminderinfo.t']}"/>
+
+                        <h:form id="reminderSelector">
+
+                            <p:panelGrid columns="3" layout="grid" style="border:2;">
+
+                                <p:outputLabel for="addreminderSelection"
+                                               value="#{msg['userprofile.meassurement.addreminder.l']}"/>
+                                <p:selectOneMenu id="addreminderSelection" value="#{userProfileView.selectedUnitId}"
+                                                 style="min-width:14rem; width:100%;">
+                                    <f:selectItem itemLabel="#{msg['common.select.l']}" itemValue=""/>
+                                    <f:selectItems value="#{userProfileView.knownMeasurementUnits}"
+                                                   var="m"
+                                                   itemValue="#{m.id}"
+                                                   itemLabel="#{m.unitSign}"
+                                    />
+                                </p:selectOneMenu>
+
+                                <p:commandButton value="#{msg['common.add.b']}"
+                                                 action="#{userProfileView.addReminderForMeasurementUnit}"
+                                                 update=":reminderTable"/>
+
+                            </p:panelGrid>
+
+                        </h:form>
+
+
+                        <h:form id="reminderTable">
+                            <p:dataTable id="tbl_measurementtasks" var="m"
+                                         value="#{userProfileView.measurementReminderTos}"
+                                         styleClass="p-mt-2">
+
+                                <p:column headerText="#{msg['userprofile.meassurement.unit.l']}">
+                                    <p:outputLabel value="#{m.unitName}"/>
+                                </p:column>
+
+                                <p:column headerText="#{msg['userprofile.meassurement.dayinterval.l']}">
+                                    <p:inputNumber value="#{m.pastDays}" size="4" maxlength="4"/>
+                                </p:column>
+
+                                <p:column headerText="#{msg['userprofile.meassurement.active.l']}">
+                                    <p:selectBooleanCheckbox value="#{m.active}"/>
+                                </p:column>
+
+                            </p:dataTable>
+
+                            <p:commandButton value="#{msg['common.save.b']}"
+                                             update=":reminderTable" ajax="true"
+                                             action="#{userProfileView.save}"/>
+
+                            <p:messages id="msg2" for="profileupdate" showDetail="true" closable="true">
+                                <p:autoUpdate/>
+                            </p:messages>
+
+                        </h:form>
+                    </p:panel>
+
+                    <p:divider align="center"/>
+                    <p:spacer width="10px"/>
+
+                    <!-- sabi-69: Email measurement reminders (US2) -->
+                    <p:panel header="#{msg['userprofile.emailreminder.header.h']}">
+
+                        <p:outputLabel escape="false" value="#{msg['userprofile.emailreminder.description.t']}"/>
+
+                        <h:form id="emailReminderForm">
+                            <p:panelGrid columns="3" layout="grid" style="border:0;">
+
+                                <p:outputLabel for="emailReminderToggle"
+                                               value="#{msg['userprofile.emailreminder.toggle.l']}"/>
+                                <p:selectBooleanCheckbox id="emailReminderToggle"
+                                                         value="#{userProfileView.emailReminderEnabled}"/>
+                                <p:spacer/>
+
+                                <p:outputLabel for="emailReminderInterval"
+                                               value="#{msg['userprofile.emailreminder.interval.l']}"/>
+                                <p:inputNumber id="emailReminderInterval"
+                                               value="#{userProfileView.emailReminderIntervalDays}"
+                                               min="1" max="30" size="4"
+                                               disabled="#{!userProfileView.emailReminderEnabled}"/>
+                                <p:commandButton id="weeklyPreset"
+                                                 value="#{msg['userprofile.emailreminder.weekly.preset']}"
+                                                 action="#{userProfileView.applyWeeklyPreset}"
+                                                 update=":emailReminderForm:emailReminderInterval"
+                                                 disabled="#{!userProfileView.emailReminderEnabled}"/>
+
+                            </p:panelGrid>
+
+                            <p:commandButton value="#{msg['common.save.b']}"
+                                             action="#{userProfileView.save}"
+                                             ajax="false"
+                                             style="background:#065f46; color:#ffffff;"/>
+
+                            <p:messages id="emailReminderMsg" for="profileupdate" showDetail="true" closable="true">
+                                <p:autoUpdate/>
+                            </p:messages>
+
+                        </h:form>
+
+                    </p:panel>
+
+                    <p:divider align="center"/>
+                    <p:spacer width="10px"/>
+
+                    <!-- Passkey (WebAuthn) login — additional auth method next to password and Google OIDC.
+                         Registration/removal happen via the browser's platform authenticator prompt;
+                         no input form is required, so this stays a profile section (no standalone page). -->
+                    <p:panel header="#{msg['passkey.panel.h']}">
+
+                        <p:outputLabel value="#{msg['passkey.panel.description.t']}"/>
+
+                        <div style="margin-top:0.75rem; display:flex; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                            <span id="passkeyStatusText" style="font-size:0.9rem;">#{msg['passkey.busy.t']}</span>
+                            <button type="button" id="passkeyAddButton" onclick="sabiPasskeyRegister()"
+                                    style="display:none; padding:0.5rem 1.25rem; border-radius:4px; border:none;
+                                           background:#065f46; color:#ffffff; font-size:0.9rem; cursor:pointer;">
+                                #{msg['passkey.add.button']}
+                            </button>
+                            <button type="button" id="passkeyRemoveButton" onclick="sabiPasskeyRemove()"
+                                    style="display:none; padding:0.5rem 1.25rem; border-radius:4px; border:none;
+                                           background:#b91c1c; color:#ffffff; font-size:0.9rem; cursor:pointer;">
+                                #{msg['passkey.remove.button']}
+                            </button>
+                        </div>
+
+                        <span id="passkeyError" style="display:none; color:#b91c1c; font-size:0.875rem;"></span>
+
+                    </p:panel>
+
+                    <p:divider align="center"/>
+                    <p:spacer width="10px"/>
+
+                    <!-- 001-ai-data-export: AI Export Panel (US2 / T027) -->
+                    <p:panel header="#{msg['userprofile.aiexport.header.h']}">
+
+                        <p:outputLabel value="#{msg['userprofile.aiexport.description.t']}"/>
+
+                        <h:form id="aiexportform">
+                            <p:commandButton ajax="false"
+                                             value="#{msg['userprofile.aiexport.download.b']}"
+                                             action="#{userProfileView.downloadReefData}"
+                                             disabled="#{!userProfileView.hasTanks}"
+                                             styleClass="ui-button-primary"/>
+
+                            <p:outputLabel rendered="#{!userProfileView.hasTanks}"
+                                           value="#{msg['userprofile.aiexport.notanks.hint.t']}"/>
+                        </h:form>
+
+                    </p:panel>
+
+                    <p:divider align="center"/>
+                    <p:spacer width="10px"/>
+
+                    <!-- Public HouseReef Report links (social feature) -->
+                    <p:panel header="#{msg['housereef.report.link.section.h']}">
+
+                        <p:outputLabel value="#{msg['housereef.report.link.intro.t']}"/>
+
+                        <p:spacer height="12px"/>
+
+                        <h:panelGroup rendered="#{!userProfileView.hasTanks}">
+                            <p:outputLabel value="#{msg['userprofile.aiexport.notanks.hint.t']}"/>
+                        </h:panelGroup>
+
+                        <h:panelGroup rendered="#{userProfileView.hasTanks}">
+
+                            <!-- Generate new / replace link -->
+                            <h:form id="reportLinkForm">
+                                <p:panelGrid columns="3" layout="grid" style="border:0;">
+
+                                    <p:outputLabel for="reportTankSelect"
+                                                   value="#{msg['housereef.report.link.selecttank.l']}"/>
+                                    <p:selectOneMenu id="reportTankSelect"
+                                                     value="#{userProfileView.selectedTankIdForLink}"
+                                                     style="min-width:14rem; width:100%;">
+                                        <f:selectItem itemLabel="#{msg['common.select.l']}" itemValue=""/>
+                                        <f:selectItems value="#{userProfileView.activeTanks}"
+                                                       var="t"
+                                                       itemValue="#{t.id}"
+                                                       itemLabel="#{t.description}"/>
+                                    </p:selectOneMenu>
+                                    <p:spacer/>
+
+                                    <p:outputLabel for="reportValidUntil"
+                                                   value="#{msg['housereef.report.link.validuntil.l']}"/>
+                                    <p:inputText id="reportValidUntil"
+                                                 value="#{userProfileView.newLinkValidUntil}"
+                                                 placeholder="2026-12-31T23:59:00"
+                                                 style="width:100%;"/>
+                                    <p:commandButton value="#{msg['housereef.report.link.generate.b']}"
+                                                     action="#{userProfileView.generateReportLink}"
+                                                     ajax="false"
+                                                     style="background:#065f46; color:#ffffff;"/>
+
+                                </p:panelGrid>
+
+                                <p:messages id="reportLinkMsg" for="messages" showDetail="true" closable="true">
+                                    <p:autoUpdate/>
+                                </p:messages>
+
+                            </h:form>
+
+                            <!-- Active links table -->
+                            <p:spacer height="12px"/>
+                            <p:outputLabel value="#{msg['housereef.report.link.current.h']}"
+                                           style="font-weight:bold;"/>
+                            <p:spacer height="6px"/>
+
+                            <ui:repeat value="#{userProfileView.activeTanks}" var="tank">
+                                <h:panelGroup rendered="#{userProfileView.getReportLinkFor(tank.id) != null}">
+                        <h:form>
+                            <p:panelGrid columns="2" styleClass="ui-noborder" style="margin-bottom:0.5rem;">
+
+                                <h:outputText value="#{msg['housereef.report.link.tank.l']}"/>
+                                <h:outputText value="#{tank.description}" style="font-weight:bold;"/>
+
+                                <h:outputText value="#{msg['housereef.report.link.url.l']}"/>
+                                <h:outputLink value="#{userProfileView.getPublicReportUrl(userProfileView.getReportLinkFor(tank.id).linkToken)}"
+                                              target="_blank"
+                                              style="color:#0369a1; word-break:break-all;">
+                                    <h:outputText value="#{userProfileView.getPublicReportUrl(userProfileView.getReportLinkFor(tank.id).linkToken)}"/>
+                                </h:outputLink>
+
+                                <h:outputText value="#{msg['housereef.report.link.expires.l']}"/>
+                                <h:panelGroup>
+                                    <h:outputText
+                                        value="#{userProfileView.getReportLinkFor(tank.id).validUntil}"
+                                        rendered="#{userProfileView.getReportLinkFor(tank.id).validUntil != null}">
+                                        <f:convertDateTime locale="#{userSession.locale}" type="localDateTime"/>
+                                    </h:outputText>
+                                    <h:outputText
+                                        value="#{msg['housereef.report.link.noexpiry.l']}"
+                                        rendered="#{userProfileView.getReportLinkFor(tank.id).validUntil == null}"/>
+                                </h:panelGroup>
+
+                            </p:panelGrid>
+                            <p:commandButton value="#{msg['housereef.report.link.delete.b']}"
+                                             action="#{userProfileView.deleteReportLink(tank.id)}"
+                                             ajax="false"
+                                             styleClass="ui-button-danger"/>
+
+                            <!-- Report visibility toggles: fish, events, corals, invertebrates -->
+                            <!-- Single save button for all four flags -->
+                            <p:panelGrid columns="2" styleClass="ui-noborder" style="margin-top:0.5rem;">
+
+                                <p:outputLabel for="includeFishCb"
+                                               value="#{msg['userprofile.include.fish.label.l']}"
+                                               style="white-space:normal; word-break:break-word;"/>
+                                <p:selectBooleanCheckbox id="includeFishCb"
+                                                         value="#{userProfileView.includeFishMap[tank.id]}"/>
+
+                                <p:outputLabel for="includeEventsCb"
+                                               value="#{msg['aquariumevent.includeevents.label.l']}"
+                                               style="white-space:normal; word-break:break-word;"/>
+                                <p:selectBooleanCheckbox id="includeEventsCb"
+                                                         value="#{userProfileView.includeEventsMap[tank.id]}"/>
+
+                                <p:outputLabel for="includeCoralsCb"
+                                               value="#{msg['userprofile.include.corals.label.l']}"
+                                               style="white-space:normal; word-break:break-word;"/>
+                                <p:selectBooleanCheckbox id="includeCoralsCb"
+                                                         value="#{userProfileView.includeCoralsMap[tank.id]}"/>
+
+                                <p:outputLabel for="includeInvertsCb"
+                                               value="#{msg['reportview.invertebrates.include.toggle']}"
+                                               style="white-space:normal; word-break:break-word;"/>
+                                <p:selectBooleanCheckbox id="includeInvertsCb"
+                                                         value="#{userProfileView.includeInvertebratesMap[tank.id]}"/>
+
+                            </p:panelGrid>
+                            <p:commandButton value="#{msg['common.save.b']}"
+                                             action="#{userProfileView.saveReportSettings(tank.id)}"
+                                             ajax="false"
+                                             style="background:#065f46; color:#ffffff; margin-top:0.5rem;"/>
+                        </h:form>
+                                </h:panelGroup>
+                            </ui:repeat>
+
+                        </h:panelGroup>
+
+                    </p:panel>
+
+                </p:outputPanel>
+
+            </p:panel>
+
+            <!-- Passkey (WebAuthn): i18n carrier — JS reads these via textContent, so the
+                 translated values never have to be escaped inside a JavaScript string literal. -->
+            <span id="sabiPasskeyI18n" style="display:none;">
+                <span data-i18n="busy">#{msg['passkey.busy.t']}</span>
+                <span data-i18n="statusNone">#{msg['passkey.status.none.t']}</span>
+                <span data-i18n="statusRegistered">#{msg['passkey.status.registered.t']}</span>
+                <span data-i18n="removeConfirm">#{msg['passkey.remove.confirm.t']}</span>
+                <span data-i18n="noSupport">#{msg['passkey.error.no_support']}</span>
+                <span data-i18n="cancelled">#{msg['passkey.error.cancelled']}</span>
+                <span data-i18n="generic">#{msg['passkey.error.generic']}</span>
+            </span>
+
+            <script>
+                //<![CDATA[
+                (function () {
+                    'use strict';
+
+                    function i18n(name) {
+                        var holder = document.querySelector('#sabiPasskeyI18n [data-i18n="' + name + '"]');
+                        return holder ? holder.textContent : '';
+                    }
+
+                    /** ArrayBuffer/Uint8Array -> base64url (WebAuthn wire format). */
+                    function toBase64Url(buffer) {
+                        var bytes = (buffer instanceof Uint8Array) ? buffer : new Uint8Array(buffer);
+                        var binary = '';
+                        for (var i = 0; i < bytes.length; i++) {
+                            binary += String.fromCharCode(bytes[i]);
+                        }
+                        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                    }
+
+                    /** base64url (WebAuthn wire format) -> Uint8Array. The WebAuthn API requires
+                     *  challenge / user.id as BufferSource — the backend delivers them as base64url
+                     *  strings in the options JSON, so they must be decoded before create()/get(). */
+                    function base64UrlToBytes(base64url) {
+                        var base64 = String(base64url).replace(/-/g, '+').replace(/_/g, '/');
+                        while (base64.length % 4 !== 0) {
+                            base64 += '=';
+                        }
+                        var binary = atob(base64);
+                        var bytes = new Uint8Array(binary.length);
+                        for (var i = 0; i < binary.length; i++) {
+                            bytes[i] = binary.charCodeAt(i);
+                        }
+                        return bytes;
+                    }
+
+                    function utf8ToString(u8) {
+                        return new TextDecoder('utf-8').decode(u8);
+                    }
+
+                    function statusText() {
+                        return document.getElementById('passkeyStatusText');
+                    }
+
+                    function errorBox() {
+                        return document.getElementById('passkeyError');
+                    }
+
+                    function showBusy() {
+                        errorBox().style.display = 'none';
+                        statusText().textContent = i18n('busy');
+                    }
+
+                    function showError(text) {
+                        var box = errorBox();
+                        box.textContent = text;
+                        box.style.display = 'block';
+                    }
+
+                    /** Renders the passkey state and toggles add/remove buttons. */
+                    function renderStatus(hasPasskey) {
+                        var statusEl = statusText();
+                        var addBtn = document.getElementById('passkeyAddButton');
+                        var removeBtn = document.getElementById('passkeyRemoveButton');
+                        if (hasPasskey) {
+                            statusEl.textContent = i18n('statusRegistered');
+                            addBtn.style.display = 'none';
+                            removeBtn.style.display = 'inline-block';
+                        } else {
+                            statusEl.textContent = i18n('statusNone');
+                            addBtn.style.display = 'inline-block';
+                            removeBtn.style.display = 'none';
+                        }
+                    }
+
+                    function loadStatus() {
+                        showBusy();
+                        sabiFetch('/webclient/passkey/status', {credentials: 'same-origin'})
+                            .then(function (response) {
+                                return response.json().then(function (data) {
+                                    if (!response.ok) {
+                                        throw new Error(data.error || i18n('generic'));
+                                    }
+                                    renderStatus(!!data.hasPasskey);
+                                });
+                            })
+                            .catch(function (error) {
+                                statusText().textContent = i18n('statusNone');
+                                document.getElementById('passkeyAddButton').style.display = 'inline-block';
+                                if (error && error.message) {
+                                    showError(error.message);
+                                }
+                            });
+                    }
+
+                    /**
+                     * Passkey registration: creation options from the backend, attestation via
+                     * the platform authenticator (navigator.credentials.create), verify stores
+                     * the credential. One passkey per user — the backend rejects duplicates.
+                     */
+                    window.sabiPasskeyRegister = function () {
+                        if (!window.PublicKeyCredential || !navigator.credentials) {
+                            showError(i18n('noSupport'));
+                            return;
+                        }
+                        showBusy();
+
+                        sabiFetch('/webclient/passkey/register/options', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({origin: window.location.origin})
+                        })
+                            .then(function (response) {
+                                return response.json().then(function (data) {
+                                    if (!response.ok) {
+                                        throw new Error(data.error || i18n('generic'));
+                                    }
+                                    // challenge and user.id arrive as base64url strings — the WebAuthn
+                                    // API requires BufferSource, decode both before the ceremony.
+                                    var creationOptions = JSON.parse(data.optionsJson);
+                                    creationOptions.challenge = base64UrlToBytes(creationOptions.challenge);
+                                    creationOptions.user.id = base64UrlToBytes(creationOptions.user.id);
+                                    return navigator.credentials.create({publicKey: creationOptions});
+                                });
+                            })
+                            .then(function (credential) {
+                                return sabiFetch('/webclient/passkey/register/verify', {
+                                    method: 'POST',
+                                    credentials: 'same-origin',
+                                    headers: {'Content-Type': 'application/json'},
+                                    body: JSON.stringify({
+                                        credentialId: toBase64Url(credential.rawId),
+                                        attestationObject: toBase64Url(credential.response.attestationObject),
+                                        clientDataJson: utf8ToString(credential.response.clientDataJSON)
+                                    })
+                                });
+                            })
+                            .then(function (response) {
+                                return response.json().then(function (data) {
+                                    if (!response.ok || !data.success) {
+                                        throw new Error(data.error || i18n('generic'));
+                                    }
+                                    loadStatus();
+                                });
+                            })
+                            .catch(function (error) {
+                                var text = i18n('generic');
+                                if (error && error.name === 'NotAllowedError' || error && error.name === 'AbortError') {
+                                    text = i18n('cancelled');
+                                } else if (error && error.message) {
+                                    text = error.message;
+                                }
+                                showError(text);
+                            });
+                    };
+
+                    /** Removes the registered passkey — "keinen Passkey zu hinterlegen" must always be possible. */
+                    window.sabiPasskeyRemove = function () {
+                        if (!window.confirm(i18n('removeConfirm'))) {
+                            return;
+                        }
+                        showBusy();
+                        sabiFetch('/webclient/passkey/credential', {
+                            method: 'DELETE',
+                            credentials: 'same-origin'
+                        })
+                            .then(function (response) {
+                                return response.json().then(function (data) {
+                                    if (!response.ok || !data.success) {
+                                        throw new Error(data.error || i18n('generic'));
+                                    }
+                                    loadStatus();
+                                });
+                            })
+                            .catch(function (error) {
+                                showError(error && error.message ? error.message : i18n('generic'));
+                            });
+                    };
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', loadStatus);
+                    } else {
+                        loadStatus();
+                    }
+                })();
+                //]]>
+            </script>
+
+        </ui:define>
+
+    </ui:composition>
+</h:body>
+</html>

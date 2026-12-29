@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2025 by Stefan Schubert under the MIT License (MIT).
+  ~ See project LICENSE file for the detailed terms and conditions.
+  -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <!-- Taking care to have all spring dependencies right. -->
+        <!-- https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-parent -->
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+    <groupId>de.bluewhale</groupId>
+    <artifactId>sabi-server</artifactId>
+    <version>1.4.0</version>
+    <packaging>jar</packaging>
+    <description>Backend consistent of internal CRUD services which will be used by the REST service orchestration
+    </description>
+
+    <inceptionYear>2015</inceptionYear>
+
+    <developers>
+        <developer>
+            <id>StS</id>
+            <name>Stefan Schubert</name>
+            <email>stefan.schubert@bluewhale.de</email>
+            <roles>
+                <role>Project-Maintainer</role>
+                <role>Product-Owner</role>
+                <role>Developer</role>
+            </roles>
+        </developer>
+    </developers>
+
+    <properties>
+        <archunit.version>1.5.1</archunit.version>
+        <assertj-core.version>3.27.7</assertj-core.version>
+        <dumbster.version>1.6</dumbster.version>
+        <eclipselink.version>5.0.2</eclipselink.version>
+        <flyway.version>13.15.0</flyway.version>
+        <jakarta.xml.bind.version>4.0.5</jakarta.xml.bind.version>
+        <java.version>25</java.version>
+        <javax.annotation-api.version>1.3.2</javax.annotation-api.version>
+        <jetbrains.annotation.version>26.1.0</jetbrains.annotation.version>
+        <lombok.version>1.18.48</lombok.version>
+        <mapstruct.version>1.7.0</mapstruct.version>
+        <mariadb.java.client.version>4.0.0</mariadb.java.client.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <!-- Surefire fork count: 6 is the local default (12 GB Colima VM, measured
+             green 2026-12-26, see TEST_ARCHITECTURE.md §5). GitHub-hosted runners
+             have only 2 vCPU / 7 GB RAM, so the CI workflows pass
+             -Dsabi.surefire.forkCount=2 explicitly. Local development keeps 6 unless
+             this property is overridden. -->
+        <sabi.surefire.forkCount>6</sabi.surefire.forkCount>
+        <cyclonedx.maven.plugin.version>2.9.3</cyclonedx.maven.plugin.version>
+        <owasp.plugin.version>13.0.0</owasp.plugin.version>
+        <!-- NVD API Key: lokal und in CI via Umgebungsvariable NVD_API_KEY.
+             Lokal: in ~/.zshrc exportieren  |  CI: GitHub Actions secret → env var NVD_API_KEY -->
+        <nvd.api.key>${env.NVD_API_KEY}</nvd.api.key>
+        <passay.version>2.0.0</passay.version>
+        <jfreechart.version>1.5.6</jfreechart.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <sabi.boundary.version>1.2.21</sabi.boundary.version>
+        <springdoc.openapiv2.version>3.3.1</springdoc.openapiv2.version>
+        <versions.maven.plugin.version>2.26.0</versions.maven.plugin.version>
+        <!-- Because CVE announced after SpringBoot 4.1.1 was assembled. Nail tomcat patchlevel version
+     revise this entry after upgrading spring boots patchlevel -->
+        <tomcat.version>11.0.25</tomcat.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- SABI Modules -->
+
+        <dependency>
+            <groupId>de.bluewhale</groupId>
+            <artifactId>sabi-boundary</artifactId>
+            <version>${sabi.boundary.version}</version>
+        </dependency>
+
+        <!-- WebAuthn / Passkey support (profile feature): verification of browser credentials -->
+        <dependency>
+            <groupId>com.webauthn4j</groupId>
+            <artifactId>webauthn4j-core</artifactId>
+            <version>0.32.0.RELEASE</version>
+        </dependency>
+
+        <!-- Inline trend charts (PNG) for the measurement reminder email (sabi-69, block C).
+             Emails cannot execute JavaScript, so the chart is rendered server-side. -->
+        <dependency>
+            <groupId>org.jfree</groupId>
+            <artifactId>jfreechart</artifactId>
+            <version>${jfreechart.version}</version>
+        </dependency>
+
+        <!-- used Spring Framework -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <exclusions>
+                <!-- Because we want to use eclipselink instead (legacy Boot 2 artifact, kept for reference) -->
+                <exclusion>
+                    <artifactId>hibernate-entitymanager</artifactId>
+                    <groupId>org.hibernate</groupId>
+                </exclusion>
+                <!-- The active JPA provider is EclipseLink (see configs/JPAConfig). Keep Hibernate off
+                     the classpath so Hibernate-only annotations/imports fail at compile time instead
+                     of silently no-oping at runtime (e.g. the SQLRestriction annotation).
+                     hibernate-validator is unaffected — it arrives via spring-boot-starter-validation. -->
+                <exclusion>
+                    <artifactId>hibernate-core</artifactId>
+                    <groupId>org.hibernate.orm</groupId>
+                </exclusion>
+                <!-- Exclude the default Logback-based starter so Log4j2 is used exclusively -->
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Required for Rest -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <exclusions>
+                <exclusion>
+                    <!-- favor log4j2 over logback -->
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
+        <!-- For spring-security in combination with JWT -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- Required for OpenID Connect based authentication -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+        </dependency>
+
+        <!-- JWT handling (signing/verification) via Spring Security's Nimbus-based classes.
+             Also pulled in transitively by spring-boot-starter-oauth2-client, but declared
+             explicitly because sabi-server code uses its classes directly. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+        </dependency>
+
+
+        <!-- Spring Framework Caching Support (using hazelcast as distributed IMDG) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hazelcast</groupId>
+            <artifactId>hazelcast</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hazelcast</groupId>
+            <artifactId>hazelcast-spring</artifactId>
+        </dependency>
+
+
+        <!-- For talking with an SMTP agent -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- For using javax.validation -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- For Password Strength Policy -->
+        <dependency>
+            <groupId>org.passay</groupId>
+            <artifactId>passay</artifactId>
+            <version>${passay.version}</version>
+        </dependency>
+
+        <!-- used JPA Configuration / Implementation -->
+        <dependency>
+            <groupId>org.eclipse.persistence</groupId>
+            <artifactId>org.eclipse.persistence.jpa</artifactId>
+            <version>${eclipselink.version}</version>
+        </dependency>
+
+        <dependency>
+            <!-- MapStruct Bean Mapping dependencies -->
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>${mapstruct.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <!-- required as we got an error of enum When.MAYBE not
+            found. Seemed that one dependency was using it, without
+            providing the api here which defines the enum.-->
+            <groupId>javax.annotation</groupId>
+            <artifactId>javax.annotation-api</artifactId>
+            <version>${javax.annotation-api.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>${mariadb.java.client.version}</version>
+        </dependency>
+
+
+        <!-- Common Stuff -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Monitoring
+             The next ones are required for providing
+             http://host:port/actuator/prometheus
+        -->
+
+        <!-- Spring boot actuator to expose metrics endpoint -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Micrometer core dependency / Version is managed by springboot4 -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-core</artifactId>
+        </dependency>
+        <!-- Micrometer Prometheus registry  / Version is managed by springboot4 -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+
+        <!-- REST API-Doc using Springdoc https://springdoc.org -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.openapiv2.version}</version>
+        </dependency>
+
+        <!-- just to download the eclipse jpa weaver which will be referenced as javaagent -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-instrument</artifactId>
+        </dependency>
+
+        <!-- Test dependencies, Since SB3 we have junit5 as default  -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- MariaDB Testcontainer -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mariadb</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- JUnit 5/6 Platform Suite - version managed by Spring Boot BOM -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-suite</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- AssertJ -->
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj-core.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Using Flyway to populate testcontainer
+             this also tests our migration scripts for the database.
+             spring-boot-starter-flyway provides the Spring Boot 4.x auto-configuration
+             incl. FlywayMigrationInitializer (moved from spring-boot-autoconfigure to
+             org.springframework.boot.flyway.autoconfigure in SB4) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+            <version>${flyway.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Provides a simple smtp server, such that the content of generated emails
+             can be checked in junit tests as well.
+             https://mvnrepository.com/artifact/dumbster/dumbster -->
+        <dependency>
+            <groupId>dumbster</groupId>
+            <artifactId>dumbster</artifactId>
+            <version>${dumbster.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <artifactId>activation</artifactId>
+                    <groupId>javax.activation</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>mail</artifactId>
+                    <groupId>javax.mail</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Supports checking on architectural integrity -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <!-- https://github.com/JetBrains/java-annotations
+                 A set of Java annotations which can be used in JVM-based languages.
+                 They serve as an additional documentation and can be interpreted by IDEs
+                 and static analysis tools to improve code analysis.
+            -->
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <version>${jetbrains.annotation.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <finalName>sabi-service</finalName>
+
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <!-- We are using the flyway script from the database module to populate the
+                 testcontainers during testing. To enable flyway to access the scripts from
+                 outside we add the location as ressource folder so flyway can access them
+                 via the classpath during test execution. -->
+            <testResource>
+                <directory>../sabi-database/src/main/resources</directory>
+            </testResource>
+        </testResources>
+
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <release>${java.version}</release>
+                    <encoding>UTF-8</encoding>
+                    <annotationProcessorPaths>
+                        <path>
+                        <!-- Process lombok annotations found in included libraries.
+                             Required e.g. for sabi-boundary.
+                        -->
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <!-- Handle Mapstruts annotations. Important: Ensure that Lombok
+                             comes first otherwise mapstrut would complain about missing properties. -->
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- Test execution model (details in TEST_ARCHITECTURE.md):
+                     - plain `mvn test` runs EVERY test class once (Surefire default includes:
+                       *Test/*Tests/Test*/*TestCase). The four *Suite.java classes do NOT match
+                       these patterns, so the suite mechanism is never triggered implicitly and
+                       no class can be executed twice.
+                     - a single category runs via its JUnit platform suite, e.g.:
+                       mvn test -Dtest=DeveloperTestSuite   (fast: no Docker, no Spring context)
+                       mvn test -Dtest=ModuleTestSuite
+                       mvn test -Dtest=ServiceTestSuite
+                       mvn test -Dtest=IntegrationTestSuite  (needs Docker: MariaDB Testcontainer)
+                     - the suites select test classes by @Tag, so categories stay mutually
+                       exclusive regardless of the package a test class lives in.
+                     - no Failsafe plugin on purpose: there are no *IT classes anymore
+                       (the three former *ControllerIT tests were mock-based Module/API tests
+                       and are named *Test again, 2026-12-26). -->
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-junit-platform</artifactId>
+                        <version>${maven-surefire-plugin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.springframework</groupId>
+                        <artifactId>spring-instrument</artifactId>
+                        <version>${spring-framework.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <!--suppress UnresolvedMavenProperty -->
+                    <argLine>
+                        -Xmx2g -XX:MaxMetaspaceSize=1g
+                        -javaagent:${settings.localRepository}/org/springframework/spring-instrument/${spring-framework.version}/spring-instrument-${spring-framework.version}.jar
+                        <!-- Mockito pre-attached as a javaagent (mockito-core ships a Premain-Class):
+                             avoids the "Mockito is currently self-attaching to enable the
+                             inline-mock-maker" warning — runtime self-attach will stop working in
+                             future JDKs. ${mockito.version} comes from spring-boot-dependencies. -->
+                        -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
+                    </argLine>
+                    <!-- Parallel test forks: each fork gets its own MariaDB Testcontainer + its
+                         own Spring context, so the per-class container/context churn that used to
+                         run serially now overlaps across forks. The default 6 × (2 GB heap +
+                         ~0.5 GB MariaDB in the 12 GB Colima VM) fits a local machine comfortably
+                         (measured green 2026-12-26). JVM heap is capped (default 1/4 of RAM =
+                         8 GB per fork would exhaust the host with several forks).
+
+                         CI (GitHub-hosted runners: 2 vCPU / 7 GB RAM) lowers the fork count
+                         deliberately via -Dsabi.surefire.forkCount=2 (see .github/workflows/
+                         ci-fast.yml, ci-nightly.yml, ci-main.yml and TEST_ARCHITECTURE.md §5).
+                         The heap/metaspaces caps stay the same everywhere. -->
+                    <forkCount>${sabi.surefire.forkCount}</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <useSystemClassLoader>true</useSystemClassLoader>
+                    <environmentVariables>
+                        <!-- Colima (and other VM-based Docker runtimes): the docker context socket
+                             (~/.colima/<profile>/docker.sock) is a macOS host-side path and is a dead
+                             socket inside the VM. Testcontainers would mount that path into the Ryuk
+                             container, which then cannot reach the daemon and exits immediately
+                             ("Wait strategy failed. Container is removed"). Override with the
+                             daemon-side socket path so Ryuk can connect. -->
+                        <TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE>/var/run/docker.sock</TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.springframework</groupId>
+                        <artifactId>spring-instrument</artifactId>
+                        <version>${spring-framework.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <!--suppress UnresolvedMavenProperty -->
+                    <jvmArguments>
+                        -javaagent:${settings.localRepository}/org/springframework/spring-instrument/${spring-framework.version}/spring-instrument-${spring-framework.version}.jar
+                    </jvmArguments>
+                    <!-- executable=true entfernt: SB4 unterstützt Launch Script (embedded shell header) nicht mehr.
+                         Der systemd Service startet die JAR nun explizit via 'java -jar' (sabiBE.service).
+                    -->
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- This will check for newer version on dependencies which are
+                     controlled by version property variables -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>${versions.maven.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <!--                            <goal>display-dependency-updates</goal>-->
+                            <!--                            <goal>display-plugin-updates</goal>-->
+                            <goal>display-property-updates</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- Generates a Software Bill of Materials (SBOM) in CycloneDX format
+                     during the package phase. The SBOM is written to target/bom.xml and
+                     target/bom.json and lists all runtime dependencies. -->
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>${cyclonedx.maven.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>default</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>owasp-check</id>
+            <!-- Used for vulnerability checks
+ The examples below can be executed using mvn verify.
+ -->
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>${owasp.plugin.version}</version>
+                        <configuration>
+                            <!-- This directory is used to CACHE the NCD-Downloads.
+Lokal: in ~/.zshrc exportieren (DEPENDENCY_CHECK_DATA_DIRECTORY point it to a local dev directory)
+     CI: GitHub Actions add in env section: DEPENDENCY_CHECK_DATA_DIRECTORY: ${{ github.workspace }}/.dependency-check -->
+                            <dataDirectory>${env.DEPENDENCY_CHECK_DATA_DIRECTORY}</dataDirectory>
+                            <!-- NVD API Key: lokal und in CI via Umgebungsvariable NVD_API_KEY.
+                                 Lokal: in ~/.zshrc exportieren  |  CI: GitHub Actions secret → env var NVD_API_KEY -->
+                            <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
+                            <!-- OSS Index Analyzer deaktiviert: Auth-Probleme bei SSO-Registrierung,
+                                 NVD ist die primäre CVE-Datenquelle und ausreichend -->
+                            <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
+                            <!-- Dokumentierte Accepted Risks (CVE-2026-144292 / swagger-ui),
+                                 Begründung und Review-Plan in der Datei selbst -->
+                            <suppressionFiles>${project.basedir}/owasp-suppressions.xml</suppressionFiles>
+                            <!-- Build nur bei hoher CVSS abbrechen -->
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
+</project>

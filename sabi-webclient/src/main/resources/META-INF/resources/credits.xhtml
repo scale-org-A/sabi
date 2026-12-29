@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  - Copyright (c) 2023 by Stefan Schubert under the MIT License (MIT).
+  - See project LICENSE file for the detailed terms and conditions.
+  -->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui" xmlns:f="http://java.sun.com/jsf/core">
+
+<f:metadata>
+    <f:view locale="#{userSession.locale}" language="#{userSession.language}" contentType="text/html" encoding="utf-8"/>
+</f:metadata>
+
+<h:head>
+    <title>SABI - Seawater Aquarium Business Intelligence</title>
+</h:head>
+
+<h:body>
+
+    <ui:composition template="/template/masterLayout.xhtml">
+        <ui:define name="content">
+
+            <h3 style="margin-top:0">#{msg['credits.sponsor_thx.h']}</h3>
+
+            <div class="credits-grid">
+
+                <div class="credits-card">
+                    <div class="credits-who">
+                        <a href="https://github.com/features/copilot" target="_blank">AI Buddies (Copilot, ChatGPT, Qwen)</a>
+                    </div>
+                    <div class="credits-text">#{msg['credits.sponsor_copilot.t']}</div>
+                </div>
+
+                <div class="credits-card">
+                    <div class="credits-who">
+                        <a href="https://www.koralle-magazin.de" target="_blank">Daniel Knop – KORALLE</a>
+                    </div>
+                    <div class="credits-text">#{msg['credits.sponsor_magazin_article.t']}</div>
+                </div>
+
+                <div class="credits-card">
+                    <div class="credits-who">
+                        <a href="https://icons8.com" target="_blank">icons8.com</a>
+                    </div>
+                    <div class="credits-text">#{msg['credits.sponsor_icon8.t']}</div>
+                </div>
+
+<!--
+                <div class="credits-card">
+                    <div class="credits-who">
+                        <a href="https://github.com/StefanSchubert/sabi/graphs/contributors" target="_blank">#{msg['credits.sponsor_developer.l']}</a>
+                    </div>
+                    <div class="credits-text">#{msg['credits.sponsor_developer.t']}</div>
+                </div>
+-->
+
+                <div class="credits-card">
+                    <div class="credits-who">#{msg['credits.sponsor_wife.l']}</div>
+                    <div class="credits-text">#{msg['credits.sponsor_wife.t']}</div>
+                </div>
+
+            </div>
+
+            <!-- Reef watermark — same animation as houseReefReport, decorative only -->
+            <div class="reef-watermark" id="reefWatermark" aria-hidden="true"/>
+            <script>
+                //<![CDATA[
+                window.SABI_REEF_PARAMS = { aquariumId: 42, fishCount: 5 };
+                //]]>
+            </script>
+            <h:outputScript library="js" name="reef-generator.js" target="body"/>
+
+        </ui:define>
+    </ui:composition>
+
+</h:body>
+</html>

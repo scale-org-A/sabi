@@ -1,0 +1,9 @@
+GET http://{{captcha-host}}:{{captcha-port}}/captcha/api/challenge/de
+Accept: */*
+Content-Type: application/json
+
+###
+
+GET http://{{captcha-host}}:{{captcha-port}}/captcha/api/check/#ejFm
+Accept: */*
+Content-Type: application/json

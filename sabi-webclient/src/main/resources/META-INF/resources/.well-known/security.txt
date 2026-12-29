@@ -1,0 +1,7 @@
+# Security Infos according to https://securitytxt.org
+
+Contact: mailto:stefan@bluewhale.de
+Contact: https://github.com/StefanSchubert/sabi/issues
+Policy: https://github.com/StefanSchubert/sabi/security/policy
+Expires: 2028-01-01T00:00:00.000Z
+Preferred-Languages: de, en

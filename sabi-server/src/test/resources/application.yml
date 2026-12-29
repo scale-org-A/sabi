@@ -1,0 +1,84 @@
+accessToken:
+  SECRET: p$vmb4*.UV51Ke7akjkjhkjhnbmn7687632jhkjhkj
+  TTL: 600
+
+# Google OIDC – Dummy-Wert für Tests (keine echte OIDC-Validierung in Unit-Tests)
+google:
+  oidc:
+    client-id: test-google-client-id
+
+captcha:
+  check:
+    url: http://localhost:8081/captcha/api/check
+debug: false
+eclipselink:
+  logging:
+    level: INFO
+  target-database: Auto
+logging:
+  level:
+    org:
+      springframework:
+        transaction:
+          interceptor: INFO
+        security: DEBUG
+management:
+  endpoint:
+    health:
+      enabled: true
+      show-details: always
+    info:
+      enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  endpoints:
+    enabled-by-default: false
+    web:
+      exposure:
+        include: metrics,health,info,prometheus
+  # Mail health indicator disabled in tests: @MockitoBean JavaMailSender replaces the
+  # auto-configured javaMailSender (JavaMailSenderImpl) bean definition, which makes the
+  # MailHealthContributorAutoConfiguration fail with "'beans' must not be empty".
+  health:
+    mail:
+      enabled: false
+sabi:
+  mailvalidation:
+    url: http://localhost:8080/sabi/api/auth/
+  email:
+    no-reply-address: no-reply@sabi-project.net
+    base-url: http://localhost:8080/sabi
+  reminder:
+    scheduler-cron: "0 0 9 * * *"
+server:
+  port: 8080
+  servlet:
+    context-path: /sabi
+spring:
+  application:
+    name: sabi-service
+  datasource:
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: 20
+      minimum-idle: 2
+    # Hikari will be configured through Testcontainer Setup in integration tests.
+    # url: jdbc:h2:mem:test;MODE=LEGACY;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_ON_EXIT=true;DB_CLOSE_DELAY=-1
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mail:
+    host: localhost
+    password: YouWillNeverKnow
+    port: 2525
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+    username: sabi@bluewhale.de
+  main:
+    allow-bean-definition-overriding: true

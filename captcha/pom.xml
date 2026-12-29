@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2025 by Stefan Schubert under the MIT License (MIT).
+  ~ See project LICENSE file for the detailed terms and conditions.
+  -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <!-- Taking care to have all spring dependencies right. -->
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>de.bluewhale</groupId>
+    <artifactId>captcha-light</artifactId>
+    <version>1.2.9</version>
+    <packaging>jar</packaging>
+    <description>A REST-full microservice service for CAPTCHA running as spring boot application</description>
+
+    <inceptionYear>2015</inceptionYear>
+
+    <developers>
+        <!-- PLEASE ADD YOURSELF HERE for maven site documentation
+        If you like to have an image link, you need to have a gravatar registered with the used email address here. -->
+        <developer>
+            <id>StS</id>
+            <name>Stefan Schubert</name>
+            <email>stefan.schubert@bluewhale.de</email>
+            <roles>
+                <role>Project-Maintainer</role>
+                <role>Product-Owner</role>
+                <role>Developer</role>
+            </roles>
+        </developer>
+    </developers>
+
+
+    <properties>
+        <spring-boot.version>4.2.0</spring-boot.version>
+        <java.version>25</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <springdoc.openapiv2.version>3.3.1</springdoc.openapiv2.version>
+        <lombok.version>1.18.48</lombok.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <!--
+          see https://docs.spring.io/spring-boot/docs/current/maven-plugin/reference/html/ -->
+        <spring-boot-maven-plugin.version>${spring-boot.version}</spring-boot-maven-plugin.version>
+        <cyclonedx.maven.plugin.version>2.9.3</cyclonedx.maven.plugin.version>
+        <owasp.plugin.version>13.0.0</owasp.plugin.version>
+        <!-- NVD API Key: lokal und in CI via Umgebungsvariable NVD_API_KEY.
+             Lokal: in ~/.zshrc exportieren  |  CI: GitHub Actions secret → env var NVD_API_KEY -->
+        <nvd.api.key>${env.NVD_API_KEY}</nvd.api.key>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <versions.maven.plugin.version>2.26.0</versions.maven.plugin.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- Required for Rest and spring boot -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <exclusions>
+                <exclusion>
+                    <!-- favor log4j2 over logback -->
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
+        <!-- Common Stuff -->
+
+        <!-- Monitoring
+             The next ones are required for providing
+             http://host:port/captcha/actuator/prometheus
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <exclusions>
+                <exclusion>
+                    <!-- favor log4j2 over logback -->
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Micrometer core dependency  / Version is managed by springboot4 -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-core</artifactId>
+        </dependency>
+        <!-- Micrometer Prometheus registry / Version is managed by springboot4 -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.openapiv2.version}</version>
+        </dependency>
+
+        <!-- Common Stuff -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Test dependencies, since SB3.x junit5 is default -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+
+    <build>
+        <finalName>captcha-service</finalName>
+
+        <resources>
+            <!--
+            See https://docs.spring.io/spring-boot/docs/current/reference/html/howto-properties-and-configuration.html
+            about using maven project properties in application.properties.
+            -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <release>${java.version}</release>
+                    <encoding>UTF-8</encoding>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <dependencies/>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <dependencies/>
+                <configuration>
+                    <!-- executable=true entfernt: SB4 unterstützt Launch Script (embedded shell header) nicht mehr.
+                         Der systemd Service startet die JAR nun explizit via 'java -jar'.
+                    -->
+                    <jvmArguments>-Xmx128m</jvmArguments>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- This will check for newer version on dependencies which are
+                     controlled by version property variables -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>${versions.maven.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>display-property-updates</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- Generates a Software Bill of Materials (SBOM) in CycloneDX format
+                     during the package phase. The SBOM is written to target/bom.xml and
+                     target/bom.json and lists all runtime dependencies. -->
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>${cyclonedx.maven.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+
+    </build>
+
+    <profiles>
+        <profile>
+            <id>owasp-check</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>${owasp.plugin.version}</version>
+                        <configuration>
+                            <!-- This directory is used to CACHE the NCD-Downloads.
+Lokal: in ~/.zshrc exportieren (DEPENDENCY_CHECK_DATA_DIRECTORY point it to a local dev directory)
+     CI: GitHub Actions add in env section: DEPENDENCY_CHECK_DATA_DIRECTORY: ${{ github.workspace }}/.dependency-check -->
+                            <dataDirectory>${env.DEPENDENCY_CHECK_DATA_DIRECTORY}</dataDirectory>
+                            <!-- NVD API Key: lokal und in CI via Umgebungsvariable NVD_API_KEY.
+                                 Lokal: in ~/.zshrc exportieren  |  CI: GitHub Actions secret → env var NVD_API_KEY -->
+                            <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
+                            <!-- OSS Index Analyzer deaktiviert: Auth-Probleme bei SSO-Registrierung,
+                                 NVD ist die primäre CVE-Datenquelle und ausreichend -->
+                            <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
+                            <!-- Dokumentierte Accepted Risks (CVE-2026-144292 / swagger-ui),
+                                 Begründung und Review-Plan in der Datei selbst -->
+                            <suppressionFiles>${project.basedir}/owasp-suppressions.xml</suppressionFiles>
+                            <!-- Build nur bei hoher CVSS abbrechen -->
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
+</project>

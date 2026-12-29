@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  - Copyright (c) 2023 by Stefan Schubert under the MIT License (MIT).
+  - See project LICENSE file for the detailed terms and conditions.
+  -->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<f:metadata>
+    <f:view locale="#{userSession.locale}" language="#{userSession.language}" contentType="text/html" encoding="utf-8"/>
+</f:metadata>
+
+<h:head>
+    <title>SABI - Seawater Aquarium Business Intelligence</title>
+</h:head>
+
+<h:body>
+    <ui:composition template="/template/masterLayout.xhtml">
+
+        <ui:define name="metadata">
+            <!-- will be added to f:metadata section of the master template -->
+            <f:viewAction action="#{plagueView.fetchAnnouncement}"/>
+        </ui:define>
+
+        <ui:define name="content">
+
+            <ui:remove><!-- WHAT IS IT ABOUT? --></ui:remove>
+            <p:panel header="#{msg['plague.center.introduction.h']}">
+                <p:outputLabel escape="false" value="#{msg['plague.center.introduction.t']}"/>
+            </p:panel>
+
+            <ui:remove>
+                <!--  This is a little hack as using the viewAction from Metadata doesn't seem to work. -->
+            </ui:remove>
+            <p:outputPanel>#{plagueView.announcement}</p:outputPanel>
+
+            <ui:remove><!-- SOME CURRENT ANNOUNCEMENTS on PLAGUE CENTER --></ui:remove>
+            <p:messages id="msg1" for="common" showDetail="true" closable="true">
+                <p:autoUpdate/>
+            </p:messages>
+
+            <p:messages id="msg2" for="troubleMsg" showDetail="true" closable="true">
+                <p:autoUpdate/>
+            </p:messages>
+
+            <p:spacer height="10px"/>
+
+            <ui:remove><!-- ADD NEW PLAGUES OR UPDATE AN EXISTING ONE --></ui:remove>
+            <p:panel header="#{msg['plague.center.addrecord.h']}" styleClass="yellowColoredPanel">
+
+                <h:form id="plagueform">
+                    <p:panelGrid columns="2" style="border:2;">
+
+                        <p:outputLabel for="tankselection" value="#{msg['common.tankchoice.l']}"/>
+                        <p:selectOneMenu id="tankselection" value="#{plagueView.plagueRecordTo.aquariumId}"
+                                         style="min-width:14rem; width:100%;">
+                            <f:selectItem itemLabel="#{msg['common.select.l']}" itemValue=""/>
+                            <f:selectItems value="#{plagueView.tanks}"
+                                           var="n"
+                                           itemValue="#{n.id}"
+                                           itemLabel="#{n.description}"
+                            />
+                        </p:selectOneMenu>
+
+                        <p:outputLabel for="plagueselection" value="#{msg['plagueview.plague.l']}"/>
+                        <p:selectOneMenu id="plagueselection" value="#{plagueView.plagueRecordTo.plagueId}"
+                                         style="min-width:14rem; width:100%;">
+                            <f:selectItem itemLabel="#{msg['common.select.l']}" itemValue=""/>
+                            <f:selectItems value="#{plagueView.knownPlagues}"
+                                           var="p"
+                                           itemValue="#{p.id}"
+                                           itemLabel="#{p.commonName}"
+                            />
+                        </p:selectOneMenu>
+
+                        <p:outputLabel for="plaguestatusselection" value="#{msg['plagueview.status.l']}"/>
+                        <p:selectOneMenu id="plaguestatusselection" value="#{plagueView.plagueRecordTo.plagueStatusId}"
+                                         style="min-width:14rem; width:100%;">
+                            <f:selectItem itemLabel="#{msg['common.select.l']}" itemValue=""/>
+                            <f:selectItems value="#{plagueView.plagueStatusToList}"
+                                           var="s"
+                                           itemValue="#{s.id}"
+                                           itemLabel="#{s.description}"
+                            />
+                        </p:selectOneMenu>
+
+                        <p:outputLabel value="#{msg['plagueview.date.l']}"/>
+                        <p:datePicker id="observationDateDate" value="#{plagueView.plagueRecordTo.observedOn}"
+                                      pattern="dd.MM.yyyy" showTime="false" locale="#{userSession.locale}"
+                                      showOtherMonths="true" yearNavigator="true" touchUI="true"/>
+
+                    </p:panelGrid>
+
+                    <p:commandButton value="#{msg['plagueview.save.b']}" action="#{plagueView.save()}"
+                                     id="saveAction" icon="pi pi-save"
+                                     update=":listing"
+                                     title="#{msg['plagueview.save.b']}"/>
+                </h:form>
+
+            </p:panel>
+
+            <h:form id="listing">
+
+                <p:messages id="msg3" for="saveresult" showDetail="true" closable="true">
+                    <p:autoUpdate/>
+                </p:messages>
+
+                <p:spacer height="10px"/>
+
+                <ui:remove><!-- LISTING OF ONGOING PLAGUES IN OWN TANK --></ui:remove>
+                <p:panel header="#{msg['plague.center.mystatus.h']}" styleClass="redColoredPanel">
+                    <p:outputLabel rendered="#{plagueView.areCurrentPlaguesReported == false}"
+                                   escape="false" value="#{msg['plague.center.mystatus.noplague.t']}"/>
+
+                    <p:spacer height="10px"/>
+
+                    <div>
+                        <p:dataTable id="tbl_ongoingPlagues" var="m" value="#{plagueView.ongoingUserPlagues}"
+                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                     paginator="true" rows="10" styleClass="p-mt-2"
+                                     rendered="#{plagueView.areCurrentPlaguesReported}">
+
+                            <p:column headerText="#{msg['plagueview.plague.l']}">
+                                <p:outputLabel value="#{m.plageName}"/>
+                            </p:column>
+
+                            <p:column headerText="#{msg['plagueview.laststatus.l']}">
+                                <p:outputLabel value="#{m.currentStatus}"/>
+                            </p:column>
+
+                            <p:column headerText="#{msg['plagueview.date.l']}">
+                                <p:outputLabel value="#{m.observedOn}">
+                                    <f:convertDateTime locale="#{userSession.locale}" type="localDate"/>
+                                </p:outputLabel>
+                            </p:column>
+
+                            <p:column headerText="#{msg['plagueview.tank.l']}">
+                                <p:outputLabel value="#{m.tankName}"/>
+                            </p:column>
+
+                        </p:dataTable>
+                    </div>
+                </p:panel>
+
+                <p:spacer height="10px"/>
+
+                <ui:remove><!-- LISTING OF PAST PLAGUES IN OWN TANKS --></ui:remove>
+                <p:panel header="#{msg['plague.center.history.h']}" styleClass="greenColoredPanel">
+
+                    <div>
+                        <p:dataTable id="tbl_pastplagues" var="m" value="#{plagueView.pastUserPlagues}"
+                                     styleClass="p-mt-2"
+                                     rendered="#{plagueView.existsRecordsOnPastPlagues}">
+
+                            <p:column headerText="#{msg['plagueview.plague.l']}">
+                                <p:outputLabel value="#{m.plageName}"/>
+                            </p:column>
+
+                            <p:column headerText="#{msg['plagueview.status.l']}">
+                                <p:outputLabel value="#{m.currentStatus}"/>
+                            </p:column>
+
+                            <p:column headerText="#{msg['plagueview.curedate.l']}">
+                                <p:outputLabel value="#{m.observedOn}">
+                                    <f:convertDateTime locale="#{userSession.locale}" type="localDate"/>
+                                </p:outputLabel>
+                            </p:column>
+
+                            <p:column headerText="#{msg['plagueview.duration.l']}">
+                                <p:outputLabel value="#{m.duration}"/>
+                            </p:column>
+
+                            <p:column headerText="#{msg['plagueview.tank.l']}">
+                                <p:outputLabel value="#{m.tankName}"/>
+                            </p:column>
+
+                        </p:dataTable>
+
+                    </div>
+                </p:panel>
+
+            </h:form>
+        </ui:define>
+
+    </ui:composition>
+</h:body>
+</html>

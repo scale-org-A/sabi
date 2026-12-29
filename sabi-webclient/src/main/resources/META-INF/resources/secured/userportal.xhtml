@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  - Copyright (c) 2023 by Stefan Schubert under the MIT License (MIT).
+  - See project LICENSE file for the detailed terms and conditions.
+  -->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui" xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+<f:metadata>
+    <f:view locale="#{userSession.locale}" language="#{userSession.language}" contentType="text/html" encoding="utf-8"/>
+</f:metadata>
+
+<h:head>
+    <title>SABI - Seawater Aquarium Business Intelligence</title>
+</h:head>
+
+<h:body>
+    <ui:composition template="/template/masterLayout.xhtml">
+
+        <ui:define name="metadata">
+            <!-- will be added to f:metadata section of the master template -->
+            <f:viewAction action="#{applicationInfo.fetchMotd}"/>
+        </ui:define>
+
+        <ui:define name="content">
+
+            <ui:remove>
+                <!--  This is a little hack as using the viewAction from Metadata doesn't seem to work. -->
+            </ui:remove>
+            <p:outputPanel>#{applicationInfo.motd}</p:outputPanel>
+
+            <p:panel
+                    header="#{msg['userportal.greeting.l']} #{msg['userportal.projectstate.l']} #{msg['userportal.currentprojectstate.l']}">
+
+                <p:outputLabel>#{msg['userportal.welcome.l']} #{userSession.userName}!</p:outputLabel>
+
+                <p:messages id="messages" showDetail="true" closable="true">
+                    <p:autoUpdate/>
+                </p:messages>
+
+                <p:panel rendered="#{userProfileView.hasTanks == false}"
+                         styleClass="no-tank-hint">
+                    <h:outputText value="&#x1F41F; #{msg['userportal.notank.hint.t']}" escape="false"/>
+                </p:panel>
+
+                <p:spacer height="15px"/>
+
+                <p:panel header="#{msg['userportal.meassurement.reminder.h']}">
+                    <p:outputLabel rendered="#{userProfileView.hasMeasurementReminders == false}" escape="false"
+                                   value="#{msg['userportal.meassurement.nosetting.t']}"/>
+
+                    <p:dataTable id="tbl_measurestasks" var="m" value="#{userProfileView.measurementReminderTos}"
+                                 styleClass="p-mt-2"
+                                 rendered="#{userProfileView.hasMeasurementReminders}">
+
+                        <p:column headerText="#{msg['userportal.meassurement.unit.l']}">
+                            <p:outputLabel value="#{m.unitName}"/>
+                        </p:column>
+
+                        <p:column headerText="#{msg['userportal.meassurement.dayinterval.l']}">
+                            <p:outputLabel value="#{m.pastDays}"/>
+                        </p:column>
+
+                        <p:column headerText="#{msg['userportal.meassurement.duedate.l']}">
+                            <p:outputLabel value="#{m.nextMeasureDate}"
+                                           rendered="#{userProfileView.isOverdueMeasureDate(m.nextMeasureDate)}"
+                                           styleClass="overdue-date">
+                                <f:convertDateTime locale="#{userSession.locale}" type="localDate"/>
+                            </p:outputLabel>
+
+                            <p:outputLabel value="#{m.nextMeasureDate}"
+                                           rendered="#{userProfileView.isOverdueMeasureDate(m.nextMeasureDate) eq false}"
+                                           styleClass="normal-date">
+                                <f:convertDateTime locale="#{userSession.locale}" type="localDate"/>
+                            </p:outputLabel>
+
+                        </p:column>
+
+                    </p:dataTable>
+                </p:panel>
+
+            </p:panel>
+        </ui:define>
+
+    </ui:composition>
+</h:body>
+</html>

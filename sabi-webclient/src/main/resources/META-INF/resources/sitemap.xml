@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2022 by Stefan Schubert under the MIT License (MIT).
+  ~ See project LICENSE file for the detailed terms and conditions.
+  -->
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <!-- Landing page -->
+    <url>
+        <loc>https://sabi-project.net/</loc>
+        <lastmod>2026-05-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>1.0</priority>
+    </url>
+    <!-- Registration -->
+    <url>
+        <loc>https://sabi-project.net/register.xhtml</loc>
+        <lastmod>2026-05-16</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <!-- GDPR / Privacy Policy -->
+    <url>
+        <loc>https://sabi-project.net/gdpr.xhtml</loc>
+        <lastmod>2026-05-16</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.4</priority>
+    </url>
+    <!-- Terms of Usage -->
+    <url>
+        <loc>https://sabi-project.net/terms_of_usage.xhtml</loc>
+        <lastmod>2026-05-16</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.4</priority>
+    </url>
+    <!-- Legal Notice (Impressum) -->
+    <url>
+        <loc>https://sabi-project.net/impressum.xhtml</loc>
+        <lastmod>2026-05-16</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+    </url>
+    <!-- Credits -->
+    <url>
+        <loc>https://sabi-project.net/credits.xhtml</loc>
+        <lastmod>2026-05-16</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+    </url>
+</urlset>

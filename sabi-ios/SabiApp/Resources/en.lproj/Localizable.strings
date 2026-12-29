@@ -1,0 +1,281 @@
+/* Sabi — base UI strings (English, fallback) */
+"app.title" = "Sabi";
+
+/* Common actions */
+"common.add" = "Add";
+"common.cancel" = "Cancel";
+"common.delete" = "Delete";
+"common.error" = "Error";
+"common.ok" = "OK";
+"common.save" = "Save";
+
+/* Confirmation dialogs */
+"confirm.deleteTitle" = "Delete this entry?";
+"confirm.deleteYes" = "Delete";
+
+/* Boot error screen */
+"boot.error.title" = "Sabi cannot start";
+
+/* Tank list */
+"tanks.title" = "Tanks";
+"tankList.add" = "Add tank";
+
+/* Tank form */
+"tankForm.title.new" = "New tank";
+"tankForm.title.edit" = "Edit tank";
+"tankForm.name" = "Name";
+"tankForm.volume" = "Volume (l)";
+"tankForm.waterType" = "Water type";
+"tankForm.ecosystem" = "Ecosystem";
+
+/* Water types */
+"waterType.saltwater" = "Saltwater";
+"waterType.freshwater" = "Freshwater";
+
+/* Ecosystems */
+"ecosystem.reef" = "Reef";
+"ecosystem.planted" = "Planted";
+"ecosystem.other" = "Other";
+
+/* Tank detail */
+"tankDetail.editTank" = "Edit tank";
+"tankDetail.delete" = "Delete tank";
+"tankDetail.measurements" = "Measurements";
+"tankDetail.fish" = "Fish";
+"tankDetail.coral" = "Coral";
+"tankDetail.invertebrates" = "Invertebrates";
+"tankDetail.events" = "Events";
+"tankDetail.dosing" = "Dosing";
+"tankDetail.maintenance" = "Maintenance";
+"tankDetail.plagues" = "Plagues";
+
+/* Quick actions (add entity) */
+"add.fish" = "Fish";
+"add.coral" = "Coral";
+"add.invertebrate" = "Invertebrate";
+"add.measurement" = "Measurement";
+"add.event" = "Event";
+"add.dosing" = "Dosing";
+"add.maintenance" = "Maintenance";
+"add.plague" = "Plague";
+
+/* Fish form */
+"fishForm.title.new" = "New fish";
+"fishForm.title.edit" = "Edit fish";
+"fishForm.catalogue" = "Species";
+"fishForm.role" = "Role";
+"fishForm.size" = "Size";
+"fishForm.sizeHistory" = "Size history";
+"fishForm.addSize" = "New size";
+
+/* Coral form */
+"coralForm.title.new" = "New coral";
+"coralForm.title.edit" = "Edit coral";
+"coralForm.catalogue" = "Species";
+"coralForm.growthState" = "Growth state";
+"coralForm.polypCondition" = "Polyp condition";
+"coralForm.growthHistory" = "Growth history";
+"coralForm.addGrowth" = "New growth";
+"coralForm.polypHistory" = "Polyp history";
+"coralForm.addPolyp" = "New polyp condition";
+
+/* Invertebrate form */
+"invertebrateForm.title.new" = "New invertebrate";
+"invertebrateForm.title.edit" = "Edit invertebrate";
+"invertebrateForm.catalogue" = "Species";
+"invertebrateForm.role" = "Role";
+"invertebrateForm.sensitivities" = "Water sensitivity";
+"invertebrateForm.sensitivityParameter" = "Parameter";
+"invertebrateForm.sensitivityMin" = "Min.";
+"invertebrateForm.sensitivityMax" = "Max.";
+
+/* Measurement form */
+"measurementForm.title.new" = "New measurement";
+"measurementForm.title.edit" = "Edit measurement";
+"measurementForm.parameter" = "Parameter";
+"measurementForm.value" = "Value";
+"measurementForm.unit" = "Unit";
+
+/* Event form */
+"eventForm.title.new" = "New event";
+"eventForm.title.edit" = "Edit event";
+"eventForm.type" = "Type";
+"eventForm.description" = "Description";
+
+/* Dosing form */
+"dosingForm.title.new" = "New dosing";
+"dosingForm.title.edit" = "Edit dosing";
+"dosingForm.product" = "Product";
+"dosingForm.amount" = "Amount";
+
+/* Maintenance form */
+"maintenanceForm.title.new" = "New maintenance";
+"maintenanceForm.title.edit" = "Edit maintenance";
+"maintenanceForm.type" = "Type";
+"maintenanceForm.note" = "Note";
+
+/* Maintenance types */
+"maintenanceType.waterChange" = "Water change";
+"maintenanceType.filterMaintenance" = "Filter maintenance";
+"maintenanceType.equipmentCheck" = "Equipment check";
+
+/* Plague form */
+"plagueForm.title.new" = "New plague";
+"plagueForm.title.edit" = "Edit plague";
+"plagueForm.type" = "Type";
+"plagueForm.status" = "Status";
+"plagueForm.treatments" = "Treatments";
+"plagueForm.addTreatment" = "New treatment";
+
+/* Plague statuses */
+"plagueStatus.observed" = "Observed";
+"plagueStatus.treated" = "Treated";
+"plagueStatus.resolved" = "Resolved";
+
+/* Account / sign-in (US2) */
+"account.title" = "Account";
+"account.signedInAs" = "Signed in as";
+"account.signOut" = "Sign out";
+"account.close" = "Done";
+"tankList.account" = "Account";
+
+/* Sign-in screen */
+"signIn.title" = "Sign in";
+"signIn.email" = "Email";
+"signIn.password" = "Password";
+"signIn.submit" = "Sign in";
+"signIn.google" = "Sign in with Google";
+
+/* Sign-in errors */
+"signIn.error.invalidCredentials" = "Email or password is incorrect.";
+"signIn.error.identityConflict" = "This email is already linked to a different Google account.";
+"signIn.error.accountLocked" = "This account is locked (email not verified).";
+"signIn.error.offline" = "No connection to the server. Check your network and try again.";
+"signIn.error.server" = "The server returned an error (%@).";
+"signIn.error.googleNotAvailable" = "Google sign-in is not available in this build.";
+"signIn.error.storage" = "The credentials could not be stored securely.";
+
+/* Sync status (US2) */
+"syncStatus.title" = "Sync status";
+
+"syncStatus.localPersistence" = "Local persistence";
+"syncStatus.localPersistence.available" = "Available";
+"syncStatus.localPersistence.unavailable" = "Local store unavailable";
+"syncStatus.reachability" = "Backend reachability";
+"syncStatus.reachability.reachable" = "Reachable";
+"syncStatus.reachability.unreachable" = "Unreachable";
+"syncStatus.reachability.unknown" = "Unknown";
+"syncStatus.lastSync" = "Last successful sync";
+"syncStatus.lastSync.never" = "Never";
+"syncStatus.pending" = "Pending changes";
+"syncStatus.inProgress" = "Sync in progress";
+"syncStatus.inProgress.yes" = "Yes";
+"syncStatus.inProgress.no" = "No";
+"syncStatus.failedOps" = "Failed operations";
+"syncStatus.failedOps.none" = "None";
+"syncStatus.conflicts" = "Unresolved conflicts";
+"syncStatus.idle" = "No sync in progress";
+"syncStatus.initialSyncInProgress" = "Initial sync in progress";
+"syncStatus.completed" = "Initial sync complete";
+"syncStatus.updateRequired" = "App update required – the server no longer supports this sync protocol version.";
+"syncStatus.failed" = "Initial sync failed";
+
+/* Sync status - data categories */
+"syncStatus.category.tank" = "Tanks";
+"syncStatus.category.fish_stock" = "Fish";
+"syncStatus.category.fish_size_history" = "Size history";
+"syncStatus.category.coral_stock" = "Coral";
+"syncStatus.category.coral_growth_history" = "Growth history";
+"syncStatus.category.coral_polyp_condition" = "Polyp condition";
+"syncStatus.category.invertebrate_stock" = "Invertebrates";
+"syncStatus.category.invertebrate_water_sensitivity" = "Water sensitivity";
+"syncStatus.category.measurement" = "Measurements";
+"syncStatus.category.aquarium_event" = "Events";
+"syncStatus.category.dosing" = "Dosing";
+"syncStatus.category.maintenance" = "Maintenance";
+"syncStatus.category.plague_record" = "Plagues";
+"syncStatus.category.treatment" = "Treatments";
+
+/* Sync conflicts (T058) */
+"conflicts.title" = "Conflicts";
+"conflicts.empty" = "No unresolved conflicts";
+"conflicts.notFound" = "Conflict no longer exists";
+"conflicts.class.c1" = "Additive change";
+"conflicts.class.c2" = "Concurrent modification";
+"conflicts.class.c3" = "Delete vs. edit";
+"conflicts.localVersion" = "Your version";
+"conflicts.serverVersion" = "Server version";
+"conflicts.deletedOnServer" = "Deleted on the server";
+"conflicts.deletedAt" = "Deleted at";
+"conflicts.deletedLocally" = "Deleted locally";
+"conflicts.c2.identical" = "Both versions are identical.";
+"conflicts.field.local" = "Your value";
+"conflicts.field.server" = "Server value";
+"conflicts.keepLocal" = "Keep my version";
+"conflicts.keepRemote" = "Keep server version";
+"conflicts.acceptDeletion" = "Accept deletion";
+"conflicts.keepDeletion" = "Keep my deletion";
+"conflicts.useServerVersion" = "Use server version";
+"conflicts.applySelection" = "Apply selection";
+"conflicts.resolve" = "Resolve";
+
+/* Merge review (US4, T073) */
+"merge.title" = "Merge review";
+"merge.preparing" = "Uploading your changes…";
+"merge.applying" = "Applying your decisions…";
+"merge.intro" = "We found possible duplicates between your local data and the server. Nothing is changed until you apply your decisions.";
+"merge.yourVersion" = "Your version";
+"merge.serverVersion" = "Server version";
+"merge.decision" = "Decision";
+"merge.keepLocal" = "Keep my version";
+"merge.keepRemote" = "Keep server version";
+"merge.keepBoth" = "Keep both";
+"merge.mergeFields" = "Merge fields";
+"merge.apply" = "Apply decisions";
+"merge.retry" = "Retry";
+"merge.done.title" = "All set";
+"merge.done.text" = "Your account is linked. Syncing continues in the background.";
+"merge.summary.uploaded" = "Uploaded changes";
+"merge.summary.merged" = "Resolved pairs";
+"merge.summary.openConflicts" = "Open conflicts";
+"merge.continue" = "Continue";
+"merge.cancelled.title" = "Review cancelled";
+"merge.cancelled.text" = "Sync stays disabled. Your local data is unchanged — you can retry the review anytime.";
+"merge.failed.title" = "Review failed";
+
+# US6 — Export & Import (T078)
+"export.title" = "Export & Import";
+"export.section" = "Export";
+"export.button" = "Export all data";
+"export.fileReady" = "File ready to share";
+"export.share" = "Share file";
+"export.failed" = "Export failed";
+"import.section" = "Import";
+"import.button" = "Import from file";
+"importCounts.header" = "Local count / count in file";
+"import.status.all" = "All data restored — counts match the file";
+"import.status.partial" = "Import finished — some records already present or missing from the file";
+"import.failed" = "Import failed";
+"tankList.export" = "Export & Import";
+
+# US7: Open Science consent + data location (FR-052/053/054)
+"consent.title" = "Open Science";
+"consent.contributing" = "Contributing";
+"consent.notContributing" = "Not contributing";
+"consent.explanation" = "You can share your aquarium data with the Sabi Open Science project. This is a voluntary decision that you can change at any time. Your data is only shared with your explicit consent — synchronization and backup work without it.";
+"consent.grant" = "Enable contribution";
+"consent.revoke" = "Disable contribution";
+"consent.confirmRevokeTitle" = "Disable contribution?";
+"consent.confirmRevokeMessage" = "Your data will no longer be shared with the Open Science project. You can re-enable the contribution at any time.";
+"dataLocation.title" = "Where is my data?";
+"dataLocation.localTitle" = "On this device";
+"dataLocation.localDetail" = "All your data (tanks, fish, corals, measurements) is stored locally on this device. It always stays available — even without internet and without an account.";
+"dataLocation.syncTitle" = "Account & synchronization";
+"dataLocation.syncDetail" = "With an account, your data is additionally backed up in the Sabi cloud and synchronized across devices. This is a private copy — only you have access.";
+"dataLocation.accountState" = "Account";
+"dataLocation.accountLinked" = "Linked";
+"dataLocation.accountNotLinked" = "Not linked";
+"dataLocation.openScienceTitle" = "Open Science contribution";
+"dataLocation.openScienceDetail" = "If you wish, you can additionally share your data with the Sabi Open Science project. This is a separate, voluntary decision — independent of account and synchronization.";
+"dataLocation.manage" = "You can enable or disable the Open Science contribution at any time in the account settings.";
+"tankList.dataLocation" = "Where is my data?";

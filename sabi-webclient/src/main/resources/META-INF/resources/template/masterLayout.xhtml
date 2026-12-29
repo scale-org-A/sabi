@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  - Copyright (c) 2024 by Stefan Schubert under the MIT License (MIT).
+  - See project LICENSE file for the detailed terms and conditions.
+  -->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      lang="#{userSession.language}">
+
+<f:metadata>
+    <f:view locale="#{userSession.locale}" language="#{userSession.language}" contentType="text/html" encoding="utf-8"/>
+    <f:loadBundle basename="i18n.messages" var="msg"/>
+    <ui:insert name="metadata"/>
+</f:metadata>
+
+<h:head>
+    <title>SABI - Seawater Aquarium Business Intelligence</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta name="theme-color" content="#075985"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <meta name="apple-mobile-web-app-title" content="SABI"/>
+    <link rel="apple-touch-icon"
+          href="#{resource['images:apple-touch-icon.jpg']}"/>
+    <link rel="icon"
+          type="image/png"
+          href="#{resource['images:icons8-crab-64.png']}"/>
+    <!-- PrimeFaces Theme – dynamisch per Session: saga-blue (Light) oder arya-blue (Dark) -->
+    <link rel="stylesheet"
+          href="#{request.contextPath}/jakarta.faces.resource/theme.css.xhtml?ln=primefaces-#{userSession.primeFacesThemeName}"/>
+    <link rel="canonical" href="https://sabi-project.net/index.xhtml" />
+
+    <link rel="stylesheet"
+          href="#{request.contextPath}/jakarta.faces.resource/sabistyle.css.xhtml?ln=css&amp;v=#{applicationInfo.version}"/>
+
+</h:head>
+
+<h:body styleClass="#{userSession.bodyStyleClass}">
+    <ui:include src="/template/requestStatus.xhtml"/>
+
+    <header id="header">
+        <ui:include src="/template/header.xhtml"/>
+    </header>
+    <main id="content">
+        <ui:insert name="content">Sorry content is missing. Report to site owner.</ui:insert>
+    </main>
+    <footer id="footer">
+        <ui:include src="/template/footer.xhtml"/>
+    </footer>
+
+</h:body>
+</html>

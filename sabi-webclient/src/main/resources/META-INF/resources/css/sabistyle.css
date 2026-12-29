@@ -1,0 +1,1300 @@
+/*
+ * Copyright (c) 2026 by Stefan Schubert under the MIT License (MIT).
+ * See project LICENSE file for the detailed terms and conditions.
+ *
+ * SABI Marine Theme – responsive, mobile-first
+ */
+
+/* =====================================================================
+   CSS Custom Properties (Marine Color Palette)
+   ===================================================================== */
+:root {
+    --sabi-primary:       #0369a1;   /* Ocean Blue */
+    --sabi-primary-dark:  #075985;   /* Deep Ocean */
+    --sabi-primary-light: #bae6fd;   /* Sky Blue */
+    --sabi-accent:        #0891b2;   /* Coral-Sea Teal */
+    --sabi-accent-light:  #cffafe;   /* Light Teal */
+    --sabi-bg:            #f0f9ff;   /* Very Light Sky */
+    --sabi-surface:       #ffffff;
+    --sabi-text:          #1e293b;
+    --sabi-text-muted:    #64748b;
+    --sabi-border:        #cbd5e1;
+    --sabi-warning-bg:    #fff3cd;
+    --sabi-warning-border:#ffc107;
+    --sabi-radius:        6px;
+    --sabi-shadow:        0 2px 8px rgba(3, 105, 161, 0.12);
+    --sabi-shadow-lg:     0 4px 20px rgba(3, 105, 161, 0.18);
+    --sabi-transition:    0.2s ease;
+}
+
+/* =====================================================================
+   Reset & Base
+   ===================================================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    color: var(--sabi-text);
+    background-color: var(--sabi-bg);
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+}
+
+h1 { font-size: 1.6rem; color: var(--sabi-primary-dark); margin: 0.5rem 0; }
+h2 { font-size: 1.35rem; color: var(--sabi-primary); margin: 0.5rem 0; }
+h3 { font-size: 1.15rem; color: var(--sabi-accent); margin: 0.4rem 0; }
+
+a { color: var(--sabi-primary); text-decoration: none; }
+a:hover { color: var(--sabi-accent); text-decoration: underline; }
+
+/* =====================================================================
+   Page Layout (header / content / footer flex column)
+   ===================================================================== */
+.baselayout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 0;
+    background-color: var(--sabi-bg);
+}
+
+#header {
+    background: linear-gradient(135deg, var(--sabi-primary-dark) 0%, var(--sabi-primary) 60%, var(--sabi-accent) 100%);
+    padding: 0.6rem 1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+#content {
+    flex: 1;
+    padding: 1rem;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+#footer {
+    background-color: var(--sabi-primary-dark);
+    color: var(--sabi-primary-light);
+    padding: 0.6rem 1rem;
+    text-align: center;
+    font-size: 0.82rem;
+}
+
+/* =====================================================================
+   Header – Navigation
+   ===================================================================== */
+#header .ui-button,
+#header .ui-menubutton .ui-button {
+    background: rgba(255,255,255,0.15) !important;
+    border: 1px solid rgba(255,255,255,0.35) !important;
+    color: #ffffff !important;
+    border-radius: var(--sabi-radius) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.03em !important;
+    transition: background var(--sabi-transition) !important;
+}
+
+#header .ui-button:hover,
+#header .ui-menubutton .ui-button:hover {
+    background: rgba(255,255,255,0.28) !important;
+}
+
+/* =====================================================================
+    Header – Main Menu Dropdown (p:menuButton)
+
+    PrimeFaces appends the panel to <body> (not inside #header), giving it a fixed 12.5em width (.ui-menu),
+    which makes long German compound words ("Messdatenerfassung",
+    "Katalog-Verwaltung") wrap onto two lines. The extra rows stretch the
+    list so far down that on a small iPhone screen the last entry
+    ("Logout") falls out of the viewport.
+
+    Fix: let the panel size to its content (width:auto; min-width keeps
+    short-label languages from looking too narrow), never let it overflow
+    the viewport (max-width), and cap its height with vertical scroll so
+    every entry – especially Logout – stays reachable on short screens.
+    ===================================================================== */
+    .ui-menu.ui-menu-dynamic {
+    width: auto;
+    min-width: 15rem;
+    max-width: calc(100vw - 24px);
+    /* Fallback for browsers without svh units (iOS < 15.4), then the exact
+       small-viewport value for Safari's dynamic toolbar. 9rem ≈ header height. */
+    max-height: calc(100vh - 9rem);
+    max-height: calc(100svh - 9rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* =====================================================================
+   Footer Links
+   ===================================================================== */
+#footer a,
+#footer .ui-link {
+    color: var(--sabi-primary-light) !important;
+}
+
+#footer a:hover,
+#footer .ui-link:hover {
+    color: #ffffff !important;
+}
+
+#footer .ui-separator {
+    border-color: var(--sabi-primary) !important;
+}
+
+/* =====================================================================
+   PrimeFaces Panel
+   ===================================================================== */
+.ui-panel {
+    border-radius: var(--sabi-radius) !important;
+    box-shadow: var(--sabi-shadow) !important;
+    border: 1px solid var(--sabi-primary-light) !important;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.ui-panel .ui-panel-titlebar {
+    background: linear-gradient(90deg, var(--sabi-primary) 0%, var(--sabi-accent) 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    padding: 0.65rem 1rem !important;
+    border: none !important;
+}
+
+.ui-panel .ui-panel-titlebar {
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+.ui-panel .ui-panel-titlebar .ui-panel-title {
+    flex: 1;
+}
+
+.ui-panel .ui-panel-titlebar .ui-panel-titlebar-icon {
+    color: rgba(255,255,255,0.85) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+    flex-shrink: 0 !important;
+    cursor: pointer !important;
+    position: relative !important;
+}
+
+.ui-panel .ui-panel-titlebar .ui-panel-titlebar-icon .ui-icon {
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    /* jQuery UI Sprite deaktivieren, Symbol via ::before auf dem <a> */
+    background-image: none !important;
+    visibility: hidden !important;
+}
+
+/* Plus-Symbol (eingeklappt) – direkt auf dem <a> */
+.ui-panel .ui-panel-titlebar .ui-panel-titlebar-icon::before {
+    content: "＋";
+    font-size: 1.1rem;
+    line-height: 1.5rem;
+    color: rgba(255, 255, 255, 0.95);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Minus-Symbol (aufgeklappt) via :has() */
+.ui-panel .ui-panel-titlebar .ui-panel-titlebar-icon:has(.ui-icon-minusthick)::before {
+    content: "－";
+}
+
+.ui-panel .ui-panel-content {
+    padding: 1rem !important;
+    background-color: var(--sabi-surface) !important;
+    /* Explizite Textfarbe, damit splashscreen-Weiß nicht vererbt wird */
+    color: var(--sabi-text) !important;
+}
+
+/* Colored panel variants */
+.ui-panel.redColoredPanel .ui-panel-titlebar {
+    background: linear-gradient(90deg, #b91c1c 0%, #ef4444 100%) !important;
+}
+.ui-panel.yellowColoredPanel .ui-panel-titlebar {
+    background: linear-gradient(90deg, #b45309 0%, #f59e0b 100%) !important;
+}
+.ui-panel.greenColoredPanel .ui-panel-titlebar {
+    background: linear-gradient(90deg, #15803d 0%, #22c55e 100%) !important;
+}
+
+/* =====================================================================
+   PrimeFaces PanelGrid (Forms)
+   ===================================================================== */
+.ui-panelgrid {
+    width: 100% !important;
+    border: none !important;
+}
+
+.ui-panelgrid td {
+    padding: 0.45rem 0.6rem !important;
+    vertical-align: middle !important;
+    border: none !important;
+}
+
+/* Form label standard: font-weight 600 (WCAG + UX standard; same as Material/Ant Design).
+   color: var(--sabi-text) = #1e293b (light, ~15:1) / #e2e8f0 (dark, ~15:1) — always WCAG AA+ */
+.ui-panelgrid .ui-outputlabel {
+    font-weight: 600;
+    color: var(--sabi-text);
+    white-space: nowrap;
+}
+
+/* Dark mode: prevent PrimeFaces saga-blue from leaking white cell backgrounds
+   into dark panels. The arya-blue theme handles text color via .ui-outputlabel above. */
+body.dark-mode .ui-panelgrid td {
+    background: transparent !important;
+}
+
+/* =====================================================================
+   Buttons
+   ===================================================================== */
+.ui-button {
+    background-color: var(--sabi-primary) !important;
+    border-color: var(--sabi-primary-dark) !important;
+    color: #ffffff !important;
+    border-radius: var(--sabi-radius) !important;
+    font-weight: 500 !important;
+    transition: background-color var(--sabi-transition),
+                box-shadow var(--sabi-transition) !important;
+    padding: 0.45rem 1rem !important;
+}
+
+.ui-button:hover {
+    background-color: var(--sabi-accent) !important;
+    border-color: var(--sabi-primary) !important;
+    box-shadow: 0 2px 8px rgba(8, 145, 178, 0.35) !important;
+}
+
+.ui-button.ui-button-danger {
+    background-color: #dc2626 !important;
+    border-color: #b91c1c !important;
+}
+.ui-button.ui-button-danger:hover {
+    background-color: #b91c1c !important;
+}
+
+/* Small button variant — use styleClass="sabi-btn-sm" */
+.ui-button.sabi-btn-sm {
+    padding: 0.28rem 0.75rem !important;
+    font-size: 0.85rem !important;
+    line-height: 1.4 !important;
+}
+
+/* =====================================================================
+   Input Fields
+   ===================================================================== */
+.ui-inputfield,
+.ui-inputtext,
+input[type="text"],
+input[type="password"],
+select {
+    border: 1px solid var(--sabi-border) !important;
+    border-radius: var(--sabi-radius) !important;
+    padding: 0.4rem 0.65rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 1rem !important;
+    transition: border-color var(--sabi-transition),
+                box-shadow var(--sabi-transition) !important;
+}
+
+.ui-inputfield:focus,
+.ui-inputtext:focus,
+input[type="text"]:focus,
+input[type="password"]:focus {
+    border-color: var(--sabi-accent) !important;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.2) !important;
+    outline: none !important;
+}
+
+/* =====================================================================
+   DataTable
+   ===================================================================== */
+.ui-datatable .ui-datatable-header {
+    background: var(--sabi-primary) !important;
+    color: #ffffff !important;
+    border-radius: var(--sabi-radius) var(--sabi-radius) 0 0 !important;
+}
+
+.ui-datatable thead th {
+    background-color: var(--sabi-primary-light) !important;
+    color: var(--sabi-primary-dark) !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid var(--sabi-primary) !important;
+    padding: 0.6rem 0.75rem !important;
+}
+
+.ui-datatable tbody tr:nth-child(even) {
+    background-color: #f8fafc !important;
+}
+
+.ui-datatable tbody tr:hover {
+    background-color: var(--sabi-accent-light) !important;
+}
+
+.ui-datatable tbody td {
+    padding: 0.5rem 0.75rem !important;
+    border-color: #e2e8f0 !important;
+}
+
+/* =====================================================================
+   DataList
+   ===================================================================== */
+.ui-datalist .ui-datalist-header {
+    background: linear-gradient(90deg, var(--sabi-primary) 0%, var(--sabi-accent) 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    padding: 0.65rem 1rem !important;
+    border-radius: var(--sabi-radius) var(--sabi-radius) 0 0 !important;
+}
+
+/* =====================================================================
+   Messages / Notifications
+   Nur im Light Mode – im Dark Mode übernimmt arya-blue die Farben.
+   ===================================================================== */
+body:not(.dark-mode) .ui-messages-info {
+    background-color: var(--sabi-accent-light) !important;
+    border-color: var(--sabi-accent) !important;
+    color: var(--sabi-primary-dark) !important;
+}
+
+body:not(.dark-mode) .ui-messages-warn {
+    background-color: var(--sabi-warning-bg) !important;
+    border-color: var(--sabi-warning-border) !important;
+}
+
+/* Überfällige Messdaten – WCAG-konform in Light und Dark Mode */
+.overdue-date  { color: #b91c1c; }          /* 5.5:1 auf weiss */
+.dark-mode .overdue-date { color: #fca5a5 !important; }  /* 6.2:1 auf arya-dark-BG */
+.normal-date   { color: inherit; }
+
+/* =====================================================================
+   Separator
+   ===================================================================== */
+.ui-separator {
+    border-top: 1px solid var(--sabi-primary-light) !important;
+    margin: 0.5rem 0 !important;
+}
+
+/* =====================================================================
+   Paginator
+   ===================================================================== */
+.ui-paginator {
+    padding: 0.4rem 0.5rem !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.2rem !important;
+}
+
+/* Alle Paginator-Buttons (Seite, Pfeil etc.) */
+.ui-paginator .ui-paginator-page,
+.ui-paginator .ui-paginator-first,
+.ui-paginator .ui-paginator-prev,
+.ui-paginator .ui-paginator-next,
+.ui-paginator .ui-paginator-last {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 2rem !important;
+    height: 2rem !important;
+    line-height: 1 !important;
+    padding: 0 0.4rem !important;
+    border-radius: var(--sabi-radius) !important;
+    vertical-align: middle !important;
+}
+
+/* Aktive Seite */
+.ui-paginator .ui-paginator-page.ui-state-active {
+    background-color: var(--sabi-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--sabi-primary-dark) !important;
+}
+
+/* =====================================================================
+   Splash / Landing Page
+   ===================================================================== */
+.splashscreen {
+    background-image: url("#{resource['images:RiffStefan2.png']}");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: var(--sabi-primary-dark);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+}
+
+.splashscreen h2 {
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    font-size: 2rem;
+    margin-bottom: 0;
+}
+
+.splashscreen .ui-panel {
+    background: rgba(255,255,255,0.92) !important;
+    max-width: 480px;
+    width: 100%;
+    margin: 1.5rem auto !important;
+}
+
+.splashscreen .ui-button {
+    min-width: 120px;
+    font-size: 1rem !important;
+    padding: 0.65rem 1.4rem !important;
+}
+
+.splashscreen img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/* =====================================================================
+   Back Navigation Link (used on all input / detail pages)
+   ===================================================================== */
+.sabi-back-link {
+    color: var(--sabi-primary);
+    text-decoration: underline;
+    font-size: 0.9rem;
+}
+
+.sabi-back-link:hover {
+    color: var(--sabi-accent);
+}
+
+body.dark-mode .sabi-back-link {
+    color: #7dd3fc;
+}
+
+body.dark-mode .sabi-back-link:hover {
+    color: #bae6fd;
+}
+
+/* =====================================================================
+   Two-column responsive form layout
+   ===================================================================== */
+.sabi-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+@media screen and (max-width: 640px) {
+    .sabi-two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Role row: checkbox + label + info icon in one line */
+.sabi-role-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0;
+}
+
+.sabi-role-row .ui-chkbox {
+    flex-shrink: 0;
+}
+
+/* p:datePicker with showIcon="true": keep input + icon on one line.
+   PrimeFaces renders the wrapper as .ui-trigger-calendar (not .ui-calendar-w-btn) */
+.ui-calendar.ui-trigger-calendar,
+.ui-calendar.ui-calendar-w-btn {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    width: 100%;
+}
+
+.ui-calendar.ui-trigger-calendar input,
+.ui-calendar.ui-trigger-calendar .ui-inputtext,
+.ui-calendar.ui-calendar-w-btn .ui-inputtext {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+}
+
+.ui-calendar.ui-trigger-calendar button,
+.ui-calendar.ui-calendar-w-btn .ui-datepicker-trigger {
+    flex: 0 0 auto !important;
+}
+
+/* Role row: align info-icon button vertically with label text */
+.sabi-role-row .ui-button.ui-button-text {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    vertical-align: middle !important;
+}
+
+/* Photo upload: hidden native file inputs + styled label buttons */
+#photoFileInput,
+#coralPhotoFileInput {
+    display: none;
+    position: absolute;
+    left: -9999px;
+}
+
+#invertebratePhotoFileInput {
+    display: none;
+    position: absolute;
+    left: -9999px;
+}
+
+/* Unified photo preview container — same size as the lg placeholder.
+   Used for both fish and coral entry forms. */
+.sabi-photo-preview-box {
+    width: 100%;
+    max-width: 200px;
+    height: 120px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+    flex-shrink: 0;
+    display: block;
+}
+
+.sabi-photo-preview-box img,
+.sabi-photo-preview-box .ui-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+    border-radius: 6px;
+}
+
+/* =====================================================================
+   Fish photo placeholder (no photo uploaded yet)
+   Shows a fish emoji with a ? badge overlay.
+   ===================================================================== */
+.sabi-fish-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: #f1f5f9;
+    border: 1px dashed var(--sabi-border);
+    border-radius: var(--sabi-radius);
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.sabi-fish-placeholder::before {
+    content: '🐟';
+    opacity: 0.5;
+}
+
+.sabi-fish-placeholder::after {
+    content: '?';
+    position: absolute;
+    background: #94a3b8;
+    color: #ffffff;
+    border-radius: 50%;
+    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Small variant: 48×48 px for table thumbnail column */
+.sabi-fish-placeholder-sm {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+}
+
+.sabi-fish-placeholder-sm::before {
+    font-size: 1.5rem;
+}
+
+.sabi-fish-placeholder-sm::after {
+    width: 14px;
+    height: 14px;
+    font-size: 0.55rem;
+    line-height: 14px;
+    bottom: 2px;
+    right: 2px;
+}
+
+/* Large variant: for the photo preview area in the entry form */
+.sabi-fish-placeholder-lg {
+    width: 100%;
+    max-width: 200px;
+    height: 120px;
+    border-radius: 6px;
+    display: flex;
+    margin-bottom: 0.5rem;
+}
+
+.sabi-fish-placeholder-lg::before {
+    font-size: 3.5rem;
+}
+
+.sabi-fish-placeholder-lg::after {
+    width: 24px;
+    height: 24px;
+    font-size: 0.85rem;
+    line-height: 24px;
+    bottom: 6px;
+    right: 6px;
+}
+
+/* =====================================================================
+   Coral photo placeholder — same structure as fish placeholder,
+   but uses a coral emoji. Shares the -lg variant dimensions.
+   ===================================================================== */
+.sabi-coral-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: #f1f5f9;
+    border: 1px dashed var(--sabi-border);
+    border-radius: var(--sabi-radius);
+    vertical-align: middle;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 200px;
+    height: 120px;
+    margin-bottom: 0.5rem;
+}
+
+.sabi-coral-placeholder::before {
+    content: '🪸';
+    font-size: 3.5rem;
+    opacity: 0.5;
+}
+
+.sabi-coral-placeholder::after {
+    content: '?';
+    position: absolute;
+    background: #94a3b8;
+    color: #ffffff;
+    border-radius: 50%;
+    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 24px;
+    height: 24px;
+    font-size: 0.85rem;
+    line-height: 24px;
+    bottom: 6px;
+    right: 6px;
+}
+
+
+.sabi-file-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+    margin-bottom: 0.2rem;
+}
+
+.sabi-file-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--sabi-surface);
+    color: var(--sabi-primary-dark);
+    border: 1px solid var(--sabi-border);
+    border-radius: var(--sabi-radius);
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition: background var(--sabi-transition), border-color var(--sabi-transition);
+}
+
+.sabi-file-btn:hover {
+    background: var(--sabi-primary-light);
+    border-color: var(--sabi-primary);
+}
+
+.sabi-file-name {
+    font-size: 0.8rem;
+    color: var(--sabi-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+/* Catalogue inline actions: both link-style, same size */
+.sabi-catalogue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.8rem;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.sabi-catalogue-actions a,
+.sabi-catalogue-actions .ui-button.ui-button-link {
+    font-size: 0.85rem !important;
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    vertical-align: baseline !important;
+    line-height: 1.4 !important;
+}
+
+.sabi-catalogue-actions a {
+    color: #0369a1;
+    text-decoration: underline;
+}
+
+.sabi-catalogue-actions a:hover {
+    color: var(--sabi-accent);
+}
+
+/* Unlink button: red link-style */
+.sabi-unlink-btn.ui-button.ui-button-link .ui-button-text,
+.sabi-unlink-btn .ui-button-text {
+    color: #dc2626 !important;
+}
+
+.sabi-unlink-btn.ui-button.ui-button-link .ui-button-icon,
+.sabi-unlink-btn .ui-button-icon {
+    color: #dc2626 !important;
+}
+
+/* Size history table compact style */
+.sabi-size-history-table .ui-datatable thead th {
+    padding: 0.3rem 0.5rem !important;
+    font-size: 0.85rem !important;
+}
+
+.sabi-size-history-table .ui-datatable tbody td {
+    padding: 0.3rem 0.5rem !important;
+    font-size: 0.85rem !important;
+}
+
+/* =====================================================================
+   Tank View: Aquarium Panel – parameter display table + photo/actions
+   All colors use CSS variables → correct contrast in both light and dark mode.
+   ===================================================================== */
+
+/* Photo placeholder (decorative element – gradient bg, light icon) */
+.tank-photo-placeholder {
+    width: 200px;
+    height: 150px;
+    border-radius: var(--sabi-radius);
+    border: 1px solid var(--sabi-border);
+    background: linear-gradient(135deg, #075985, #0891b2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #bae6fd;
+    font-size: 2.5rem;
+}
+
+/* Parameter table (Wassertyp, Volumen, …) */
+.tank-param-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tank-param-row {
+    border-bottom: 1px solid var(--sabi-border);
+}
+
+/* Label cell: muted text, semi-bold for legibility (WCAG AA in both modes via --sabi-text-muted:
+   light #64748b ~4.6:1 on white | dark #94a3b8 ~5.6:1 on #0f172a) */
+.tank-param-label {
+    padding: 0.3rem 0.75rem 0.3rem 0;
+    color: var(--sabi-text-muted);
+    white-space: nowrap;
+    width: 150px;
+    font-weight: 600;
+    vertical-align: top;
+}
+
+/* Value cell: full body text color */
+.tank-param-value {
+    padding: 0.3rem 0;
+    color: var(--sabi-text);
+    font-weight: 500;
+}
+
+/* Temperature API key display box */
+.tank-apikey-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 5px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.78rem;
+    color: #0369a1;
+    word-break: break-all;
+}
+
+body.dark-mode .tank-apikey-box {
+    background: #1e3a5f;
+    border-color: #1e4a7a;
+    color: #7dd3fc; /* ~5:1 on #1e3a5f */
+}
+
+/* Action button row below each tank panel */
+.tank-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--sabi-border);
+}
+
+/* =====================================================================
+   No-Tank Hint Panel
+   ===================================================================== */
+.no-tank-hint {
+    background-color: var(--sabi-warning-bg);
+    border: 1px solid var(--sabi-warning-border);
+    border-left: 4px solid var(--sabi-warning-border);
+    border-radius: var(--sabi-radius);
+    padding: 0.85rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.95rem;
+}
+
+/* =====================================================================
+   Responsive – Mobile First
+   ===================================================================== */
+
+/* Small phones (< 480px) */
+@media screen and (max-width: 479px) {
+    #content {
+        padding: 0.75rem 0.6rem;
+    }
+
+    body, .ui-widget, .ui-outputlabel {
+        font-size: 0.95rem !important;
+    }
+
+    .splashscreen h2 {
+        font-size: 1.4rem;
+    }
+
+    .ui-panelgrid td {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    /* .sabi-form-grid: stack to single column on small phones (mirrors ui-panelgrid behaviour) */
+    .sabi-form-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Stack button rows on small screens */
+    .ui-panelgrid .ui-button {
+        width: 100% !important;
+        margin-bottom: 0.35rem !important;
+    }
+}
+
+/* Phones (400px+) */
+@media screen and (min-width: 400px) {
+    body, .ui-widget, .ui-outputlabel {
+        font-size: 1rem !important;
+    }
+    h1 { font-size: 1.45rem !important; }
+    h2 { font-size: 1.3rem !important; }
+    h3 { font-size: 1.15rem !important; }
+}
+
+/* Retina Phones / Large Phones (710px+) */
+@media screen and (min-width: 710px) {
+    body, .ui-widget, .ui-outputlabel {
+        font-size: 1rem !important;
+    }
+    h1 { font-size: 1.5rem !important; }
+    h2 { font-size: 1.35rem !important; }
+    h3 { font-size: 1.2rem !important; }
+
+    #content {
+        padding: 1.25rem;
+    }
+}
+
+/* Tablet (1024px+) */
+@media screen and (min-width: 1024px) {
+    #content {
+        padding: 1.5rem;
+    }
+}
+
+/* Desktop (1224px+) */
+@media screen and (min-width: 1224px) {
+    body, .ui-widget, .ui-outputlabel {
+        font-size: 1rem !important;
+    }
+    h1 { font-size: 1.55rem !important; }
+    h2 { font-size: 1.35rem !important; }
+    h3 { font-size: 1.2rem !important; }
+}
+
+/* Retina Laptops (1400px+) */
+@media screen and (min-width: 1400px) {
+    body, .ui-widget, .ui-outputlabel {
+        font-size: 1.05rem !important;
+    }
+    h1 { font-size: 1.65rem !important; }
+    h2 { font-size: 1.4rem !important; }
+    h3 { font-size: 1.25rem !important; }
+
+    #content {
+        padding: 1.75rem;
+    }
+}
+
+/* =====================================================================
+   iOS / Android Webapp Mode (Standalone) – Notch / Safe Area Handling
+   When launched from the home screen the status bar overlaps the
+   sticky header.  We push the header content down by the device-
+   reported safe-area-inset-top so that nothing is hidden under the
+   notch or Dynamic Island.
+   ===================================================================== */
+@media (display-mode: standalone) {
+    #header {
+        /* 0.6rem = the base top padding defined in the #header rule above.
+           env(safe-area-inset-top) adds the device-reported inset so that
+           the header content clears the notch / Dynamic Island. */
+        padding-top: calc(0.6rem + env(safe-area-inset-top, 0px));
+        /* 1rem = the base left/right padding defined in the #header rule above.
+           env(safe-area-inset-left/right) handles landscape orientation notches. */
+        padding-left:  calc(1rem + env(safe-area-inset-left,  0px));
+        padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+    }
+}
+
+/* =====================================================================
+   Dark Mode – SABI Custom Overrides
+   PrimeFaces-Komponenten werden durch das arya-blue Theme abgedeckt.
+   Hier nur noch SABI-eigene Elemente (Header, Footer, Body, Custom-Panels).
+   ===================================================================== */
+body.dark-mode,
+.dark-mode {
+    /* SABI Marine Dark Palette */
+    --sabi-bg:            #0f172a;
+    --sabi-surface:       #1e293b;
+    --sabi-text:          #e2e8f0;
+    --sabi-text-muted:    #94a3b8;
+    --sabi-border:        #334155;
+    --sabi-accent-light:  #164e63;
+    --sabi-warning-bg:    #422006;
+    --sabi-warning-border:#92400e;
+    --sabi-shadow:        0 2px 8px rgba(0, 0, 0, 0.5);
+    --sabi-shadow-lg:     0 4px 20px rgba(0, 0, 0, 0.6);
+
+    background-color: #0f172a;
+    color: #e2e8f0;
+}
+
+/* Body-Hintergrund und Layout */
+body.dark-mode .baselayout {
+    background-color: #0f172a;
+}
+
+/* Überschriften */
+body.dark-mode h1, .dark-mode h1 { color: #bae6fd !important; }
+body.dark-mode h2, .dark-mode h2 { color: #7dd3fc !important; }
+body.dark-mode h3, .dark-mode h3 { color: #38bdf8 !important; }
+
+/* Links (außerhalb PF-Komponenten) */
+body.dark-mode a,   .dark-mode a       { color: #7dd3fc; }
+body.dark-mode a:hover, .dark-mode a:hover { color: #bae6fd; }
+
+/* Footer – WCAG-Fix: #bae6fd (~5.2:1) auf #075985 */
+body.dark-mode #footer,
+.dark-mode #footer {
+    color: #bae6fd !important;
+}
+body.dark-mode #footer a,
+body.dark-mode #footer .ui-link,
+.dark-mode #footer a,
+.dark-mode #footer .ui-link {
+    color: #bae6fd !important;
+}
+
+/* No-Tank-Hint */
+body.dark-mode .no-tank-hint {
+    background-color: #422006 !important;
+    border-color: #92400e !important;
+    color: #fbbf24 !important;
+}
+
+/* Splash Screen Panel */
+body.dark-mode .splashscreen .ui-panel {
+    background: rgba(15, 23, 42, 0.92) !important;
+    color: #e2e8f0 !important;
+}
+
+/* SABI Panel-Titlebar-Gradient bleibt im Dark Mode erhalten */
+body.dark-mode .ui-panel .ui-panel-titlebar {
+    background: linear-gradient(90deg, var(--sabi-primary) 0%, var(--sabi-accent) 100%) !important;
+    color: #ffffff !important;
+}
+body.dark-mode .ui-panel.redColoredPanel .ui-panel-titlebar {
+    background: linear-gradient(90deg, #b91c1c 0%, #ef4444 100%) !important;
+}
+body.dark-mode .ui-panel.yellowColoredPanel .ui-panel-titlebar {
+    background: linear-gradient(90deg, #b45309 0%, #f59e0b 100%) !important;
+}
+body.dark-mode .ui-panel.greenColoredPanel .ui-panel-titlebar {
+    background: linear-gradient(90deg, #15803d 0%, #22c55e 100%) !important;
+}
+
+/* DataTable – Banding & Header im Dark Mode */
+body.dark-mode .ui-datatable thead th {
+    background-color: var(--sabi-primary-dark) !important;
+    color: #bae6fd !important;
+    border-bottom-color: var(--sabi-primary) !important;
+}
+
+body.dark-mode .ui-datatable tbody tr:nth-child(even) {
+    background-color: #253347 !important;
+}
+
+body.dark-mode .ui-datatable tbody td {
+    border-color: #334155 !important;
+}
+
+body.dark-mode .ui-datatable tbody tr:hover {
+    background-color: var(--sabi-accent-light) !important;
+}
+
+body.dark-mode .credits-who {
+    color: var(--sabi-primary-light); /* Sky Blue – readable on dark surface */
+}
+
+body.dark-mode .credits-who a {
+    color: #7dd3fc;
+}
+
+/* =====================================================================
+   .sabi-form-grid – canonical two-column form layout (label | input)
+   Use this class on a <div> wherever a 2-column label|input form is needed.
+   Replaces ad-hoc p:panelGrid columnClasses hacks for inline forms.
+   p:panelGrid without columnClasses is still fine for standalone editor pages.
+   ===================================================================== */
+.sabi-form-grid {
+    display: grid;
+    grid-template-columns: 35% 65%;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    width: 100%;
+    margin-bottom: 0.25rem;
+}
+
+/* Same font-weight and color standard as .ui-panelgrid .ui-outputlabel above */
+.sabi-form-grid .ui-outputlabel {
+    font-weight: 600;
+    color: var(--sabi-text);
+    white-space: nowrap;
+}
+
+/* stretch all PrimeFaces input widgets to fill their grid cell */
+.sabi-form-grid .ui-selectonemenu,
+.sabi-form-grid .ui-calendar,
+.sabi-form-grid .ui-inputfield,
+.sabi-form-grid .ui-inputtextarea {
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+/* textarea: align to top of its grid row (not vertically centered) */
+.sabi-form-grid .ui-inputtextarea {
+    align-self: start;
+    margin-top: 0.1rem;
+}
+
+/* =====================================================================
+   Maintenance view — carbon section visibility (maintenanceView.xhtml)
+
+   All carbon components are always rendered server-side (see the XHTML
+   comment): `rendered=` gating on carbonEnabled breaks the JSF component
+   tree across partial requests, because the @RequestScope bean reloads DB
+   state on every request and Mojarra re-evaluates rendered= against that
+   state during Restore View — a gated menu drops out of the tree while
+   the client still has it open and its submitted value is discarded.
+   Visibility is derived purely from DOM state via :has():
+     - mode row shown     ⇔ carbon checkbox is checked
+     - interval row shown ⇔ checkbox checked AND menu has INTERVAL selected
+   :has() re-evaluates live, so visibility stays correct after every AJAX
+   re-render without any JavaScript.
+
+   The mode menu is a NATIVE <select> (h:selectOneMenu) carrying the
+   carbon-mode-row class itself — hence `select.carbon-mode-row`, not
+   `.carbon-mode-row select` (which assumed a PF wrapper div around a
+   hidden select). The label also carries the class, so both are toggled.
+   ===================================================================== */
+#maintenanceForm .carbon-mode-row,
+#maintenanceForm .carbon-interval-row {
+    display: none;
+}
+
+#maintenanceForm .sabi-form-grid:has(input[id$=":carbonEnabled_input"]:checked) .carbon-mode-row {
+    display: block;
+}
+
+#maintenanceForm .sabi-form-grid:has(input[id$=":carbonEnabled_input"]:checked):has(select.carbon-mode-row > option[value="INTERVAL"]:checked) .carbon-interval-row {
+    display: block;
+}
+
+/* =====================================================================
+   Credits Page
+   ===================================================================== */
+.credits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-right: 215px; /* room for reef watermark on the right */
+}
+
+.credits-card {
+    background: var(--sabi-surface);
+    border: 1px solid var(--sabi-border);
+    border-left: 4px solid var(--sabi-accent);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    box-shadow: var(--sabi-shadow);
+    transition: box-shadow var(--sabi-transition), border-left-color var(--sabi-transition);
+}
+
+.credits-card:hover {
+    box-shadow: var(--sabi-shadow-lg);
+    border-left-color: var(--sabi-primary);
+}
+
+.credits-who {
+    font-weight: 600;
+    color: var(--sabi-primary-dark);
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+}
+
+.credits-who a {
+    color: var(--sabi-primary);
+    text-decoration: none;
+}
+
+.credits-who a:hover {
+    color: var(--sabi-accent);
+    text-decoration: underline;
+}
+
+.credits-text {
+    color: var(--sabi-text);
+    font-weight: normal;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+/* =====================================================================
+   Reef Watermark — reusable across credits and houseReefReport
+   (houseReefReport also defines this inline for its standalone head)
+   ===================================================================== */
+.reef-watermark {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 200px;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+@media (max-width: 700px) {
+    .credits-grid {
+        padding-right: 0;
+    }
+    .reef-watermark {
+        display: none;
+    }
+}
+
+
+/* Shared request status. Keep controls usable while a request is in flight. */
+#request-status:not(:empty) {
+    position: fixed;
+    z-index: 2000;
+    top: calc(env(safe-area-inset-top, 0px) + 1rem);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem 1rem;
+    width: max-content;
+    max-width: 90vw;
+    color: var(--sabi-text);
+    background: var(--sabi-surface);
+    border: 1px solid var(--sabi-border);
+    border-radius: var(--sabi-radius);
+    box-shadow: var(--sabi-shadow-lg);
+    pointer-events: none;
+}
+
+#request-status:not(:empty)::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    border: 0.18rem solid var(--sabi-primary);
+    border-right-color: transparent;
+    border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #request-status:not(:empty)::before {
+        animation: sabi-spin 0.8s linear infinite;
+    }
+}
+
+@keyframes sabi-spin {
+    to { transform: rotate(360deg); }
+}

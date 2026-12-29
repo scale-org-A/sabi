@@ -1,0 +1,281 @@
+/* Sabi — stringhe base (Italiano) */
+"app.title" = "Sabi";
+
+/* Azioni comuni */
+"common.add" = "Aggiungi";
+"common.cancel" = "Annulla";
+"common.delete" = "Elimina";
+"common.error" = "Errore";
+"common.ok" = "OK";
+"common.save" = "Salva";
+
+/* Dialoghi di conferma */
+"confirm.deleteTitle" = "Eliminare questa voce?";
+"confirm.deleteYes" = "Elimina";
+
+/* Schermata di errore all'avvio */
+"boot.error.title" = "Sabi non può avviarsi";
+
+/* Lista degli acquari */
+"tanks.title" = "Aquari";
+"tankList.add" = "Aggiungi acquario";
+
+/* Modulo acquario */
+"tankForm.title.new" = "Nuovo acquario";
+"tankForm.title.edit" = "Modifica acquario";
+"tankForm.name" = "Nome";
+"tankForm.volume" = "Volume (l)";
+"tankForm.waterType" = "Tipo d'acqua";
+"tankForm.ecosystem" = "Ecosistema";
+
+/* Tipi d'acqua */
+"waterType.saltwater" = "Acqua salata";
+"waterType.freshwater" = "Acqua dolce";
+
+/* Ecosistemi */
+"ecosystem.reef" = "Barriera corallina";
+"ecosystem.planted" = "Piantato";
+"ecosystem.other" = "Altro";
+
+/* Dettaglio acquario */
+"tankDetail.editTank" = "Modifica acquario";
+"tankDetail.delete" = "Elimina acquario";
+"tankDetail.measurements" = "Misurazioni";
+"tankDetail.fish" = "Pesci";
+"tankDetail.coral" = "Corallo";
+"tankDetail.invertebrates" = "Invertebrati";
+"tankDetail.events" = "Eventi";
+"tankDetail.dosing" = "Somministrazioni";
+"tankDetail.maintenance" = "Manutenzioni";
+"tankDetail.plagues" = "Malattie";
+
+/* Azioni rapide (crea voce) */
+"add.fish" = "Pesce";
+"add.coral" = "Corallo";
+"add.invertebrate" = "Invertebrato";
+"add.measurement" = "Misurazione";
+"add.event" = "Evento";
+"add.dosing" = "Somministrazione";
+"add.maintenance" = "Manutenzione";
+"add.plague" = "Malattia";
+
+/* Modulo pesce */
+"fishForm.title.new" = "Nuovo pesce";
+"fishForm.title.edit" = "Modifica pesce";
+"fishForm.catalogue" = "Specie";
+"fishForm.role" = "Ruolo";
+"fishForm.size" = "Dimensione";
+"fishForm.sizeHistory" = "Cronologia dimensioni";
+"fishForm.addSize" = "Nuova dimensione";
+
+/* Modulo corallo */
+"coralForm.title.new" = "Nuovo corallo";
+"coralForm.title.edit" = "Modifica corallo";
+"coralForm.catalogue" = "Specie";
+"coralForm.growthState" = "Stato di crescita";
+"coralForm.polypCondition" = "Stato dei polipi";
+"coralForm.growthHistory" = "Cronologia crescita";
+"coralForm.addGrowth" = "Nuova crescita";
+"coralForm.polypHistory" = "Cronologia polipi";
+"coralForm.addPolyp" = "Nuovo stato dei polipi";
+
+/* Modulo invertebrato */
+"invertebrateForm.title.new" = "Nuovo invertebrato";
+"invertebrateForm.title.edit" = "Modifica invertebrato";
+"invertebrateForm.catalogue" = "Specie";
+"invertebrateForm.role" = "Ruolo";
+"invertebrateForm.sensitivities" = "Sensibilità all'acqua";
+"invertebrateForm.sensitivityParameter" = "Parametro";
+"invertebrateForm.sensitivityMin" = "Min.";
+"invertebrateForm.sensitivityMax" = "Max.";
+
+/* Modulo misurazione */
+"measurementForm.title.new" = "Nuova misurazione";
+"measurementForm.title.edit" = "Modifica misurazione";
+"measurementForm.parameter" = "Parametro";
+"measurementForm.value" = "Valore";
+"measurementForm.unit" = "Unità";
+
+/* Modulo evento */
+"eventForm.title.new" = "Nuovo evento";
+"eventForm.title.edit" = "Modifica evento";
+"eventForm.type" = "Tipo";
+"eventForm.description" = "Descrizione";
+
+/* Modulo somministrazione */
+"dosingForm.title.new" = "Nuova somministrazione";
+"dosingForm.title.edit" = "Modifica somministrazione";
+"dosingForm.product" = "Prodotto";
+"dosingForm.amount" = "Quantità";
+
+/* Modulo manutenzione */
+"maintenanceForm.title.new" = "Nuova manutenzione";
+"maintenanceForm.title.edit" = "Modifica manutenzione";
+"maintenanceForm.type" = "Tipo";
+"maintenanceForm.note" = "Nota";
+
+/* Tipi di manutenzione */
+"maintenanceType.waterChange" = "Cambio d'acqua";
+"maintenanceType.filterMaintenance" = "Manutenzione filtro";
+"maintenanceType.equipmentCheck" = "Controllo attrezzature";
+
+/* Modulo malattia */
+"plagueForm.title.new" = "Nuova malattia";
+"plagueForm.title.edit" = "Modifica malattia";
+"plagueForm.type" = "Tipo";
+"plagueForm.status" = "Stato";
+"plagueForm.treatments" = "Trattamenti";
+"plagueForm.addTreatment" = "Nuovo trattamento";
+
+/* Stati di malattia */
+"plagueStatus.observed" = "Osservata";
+"plagueStatus.treated" = "Trattata";
+"plagueStatus.resolved" = "Risolta";
+
+/* Account / accesso (US2) */
+"account.title" = "Account";
+"account.signedInAs" = "Accesso effettuato come";
+"account.signOut" = "Esci";
+"account.close" = "Fine";
+"tankList.account" = "Account";
+
+/* Schermata di accesso */
+"signIn.title" = "Accedi";
+"signIn.email" = "E-mail";
+"signIn.password" = "Password";
+"signIn.submit" = "Accedi";
+"signIn.google" = "Accedi con Google";
+
+/* Errori di accesso */
+"signIn.error.invalidCredentials" = "E-mail o password errati.";
+"signIn.error.identityConflict" = "Questa e-mail è già collegata a un altro account Google.";
+"signIn.error.accountLocked" = "Questo account è bloccato (e-mail non verificata).";
+"signIn.error.offline" = "Nessuna connessione al server. Controlla la rete e riprova.";
+"signIn.error.server" = "Il server ha restituito un errore (%@).";
+"signIn.error.googleNotAvailable" = "L'accesso con Google non è disponibile in questa versione.";
+"signIn.error.storage" = "Le credenziali non sono state salvate in modo sicuro.";
+
+/* Stato di sincronizzazione (US2) */
+"syncStatus.title" = "Stato di sincronizzazione";
+
+"syncStatus.localPersistence" = "Persistenza locale";
+"syncStatus.localPersistence.available" = "Disponibile";
+"syncStatus.localPersistence.unavailable" = "Archivio locale non disponibile";
+"syncStatus.reachability" = "Connessione al backend";
+"syncStatus.reachability.reachable" = "Raggiungibile";
+"syncStatus.reachability.unreachable" = "Non raggiungibile";
+"syncStatus.reachability.unknown" = "Sconosciuto";
+"syncStatus.lastSync" = "Ultima sincronizzazione riuscita";
+"syncStatus.lastSync.never" = "Mai";
+"syncStatus.pending" = "Modifiche in sospeso";
+"syncStatus.inProgress" = "Sincronizzazione in corso";
+"syncStatus.inProgress.yes" = "Sì";
+"syncStatus.inProgress.no" = "No";
+"syncStatus.failedOps" = "Operazioni fallite";
+"syncStatus.failedOps.none" = "Nessuna";
+"syncStatus.conflicts" = "Conflitti irrisolti";
+"syncStatus.idle" = "Nessuna sincronizzazione in corso";
+"syncStatus.initialSyncInProgress" = "Sincronizzazione iniziale in corso";
+"syncStatus.completed" = "Sincronizzazione iniziale completata";
+"syncStatus.updateRequired" = "Aggiornamento dell'app richiesto – il server non supporta più questa versione del protocollo di sincronizzazione.";
+"syncStatus.failed" = "Sincronizzazione iniziale non riuscita";
+
+/* Stato di sincronizzazione - categorie di dati */
+"syncStatus.category.tank" = "Aquari";
+"syncStatus.category.fish_stock" = "Pesci";
+"syncStatus.category.fish_size_history" = "Cronologia dimensioni";
+"syncStatus.category.coral_stock" = "Coralli";
+"syncStatus.category.coral_growth_history" = "Cronologia crescita";
+"syncStatus.category.coral_polyp_condition" = "Stato dei polipi";
+"syncStatus.category.invertebrate_stock" = "Invertebrati";
+"syncStatus.category.invertebrate_water_sensitivity" = "Sensibilità all'acqua";
+"syncStatus.category.measurement" = "Misurazioni";
+"syncStatus.category.aquarium_event" = "Eventi";
+"syncStatus.category.dosing" = "Somministrazioni";
+"syncStatus.category.maintenance" = "Manutenzioni";
+"syncStatus.category.plague_record" = "Malattie";
+"syncStatus.category.treatment" = "Trattamenti";
+
+/* Sync conflicts (T058) */
+"conflicts.title" = "Conflitti";
+"conflicts.empty" = "Nessun conflitto irrisolto";
+"conflicts.notFound" = "Il conflitto non esiste più";
+"conflicts.class.c1" = "Modifica additiva";
+"conflicts.class.c2" = "Modifica simultanea";
+"conflicts.class.c3" = "Eliminazione vs. modifica";
+"conflicts.localVersion" = "Versione locale";
+"conflicts.serverVersion" = "Versione del server";
+"conflicts.deletedOnServer" = "Eliminato sul server";
+"conflicts.deletedAt" = "Eliminato il";
+"conflicts.deletedLocally" = "Eliminato localmente";
+"conflicts.c2.identical" = "Le due versioni sono identiche.";
+"conflicts.field.local" = "Valore locale";
+"conflicts.field.server" = "Valore del server";
+"conflicts.keepLocal" = "Mantieni versione locale";
+"conflicts.keepRemote" = "Adotta versione del server";
+"conflicts.acceptDeletion" = "Accetta eliminazione";
+"conflicts.keepDeletion" = "Mantieni eliminazione locale";
+"conflicts.useServerVersion" = "Usa versione del server";
+"conflicts.applySelection" = "Applica selezione";
+"conflicts.resolve" = "Risolvi";
+
+/* Merge review (US4, T073) */
+"merge.title" = "Revisione di fusione";
+"merge.preparing" = "Caricamento delle tue modifiche…";
+"merge.applying" = "Applicazione delle tue decisioni…";
+"merge.intro" = "Abbiamo trovato possibili duplicati tra i tuoi dati locali e il server. Nulla verrà modificato finché non applicherai le tue decisioni.";
+"merge.yourVersion" = "La tua versione";
+"merge.serverVersion" = "Versione del server";
+"merge.decision" = "Decisione";
+"merge.keepLocal" = "Mantieni la mia versione";
+"merge.keepRemote" = "Mantieni la versione del server";
+"merge.keepBoth" = "Mantieni entrambe";
+"merge.mergeFields" = "Unisci i campi";
+"merge.apply" = "Applica decisioni";
+"merge.retry" = "Riprova";
+"merge.done.title" = "Tutto pronto";
+"merge.done.text" = "Il tuo account è collegato. La sincronizzazione continua in background.";
+"merge.summary.uploaded" = "Modifiche caricate";
+"merge.summary.merged" = "Coppie risolte";
+"merge.summary.openConflicts" = "Conflitti aperti";
+"merge.continue" = "Continua";
+"merge.cancelled.title" = "Revisione annullata";
+"merge.cancelled.text" = "La sincronizzazione resta disattivata. I tuoi dati locali sono invariati: puoi riprendere la revisione in qualsiasi momento.";
+"merge.failed.title" = "La revisione non è riuscita";
+
+# US6 — Export & Import (T078)
+"export.title" = "Esporta e importa";
+"export.section" = "Esporta";
+"export.button" = "Esporta tutti i dati";
+"export.fileReady" = "File pronto da condividere";
+"export.share" = "Condividi file";
+"export.failed" = "Esportazione non riuscita";
+"import.section" = "Importa";
+"import.button" = "Importa da file";
+"importCounts.header" = "Conteggio locale / conteggio nel file";
+"import.status.all" = "Tutti i dati ripristinati: i conteggi corrispondono al file";
+"import.status.partial" = "Importazione completata: alcuni record già presenti o mancanti nel file";
+"import.failed" = "Importazione non riuscita";
+"tankList.export" = "Esporta e importa";
+
+# US7: Open Science consent + data location (FR-052/053/054)
+"consent.title" = "Open Science";
+"consent.contributing" = "Contributo attivo";
+"consent.notContributing" = "Nessun contributo";
+"consent.explanation" = "Puoi condividere i dati del tuo acquario con il progetto Sabi Open Science. È una decisione volontaria che puoi modificare in qualsiasi momento. I tuoi dati vengono condivisi solo con il tuo consenso esplicito — la sincronizzazione e il backup funzionano senza.";
+"consent.grant" = "Attiva contributo";
+"consent.revoke" = "Disattiva contributo";
+"consent.confirmRevokeTitle" = "Disattivare il contributo?";
+"consent.confirmRevokeMessage" = "I tuoi dati non verranno più condivisi con il progetto Open Science. Puoi riattivare il contributo in qualsiasi momento.";
+"dataLocation.title" = "Dove sono i miei dati?";
+"dataLocation.localTitle" = "Su questo dispositivo";
+"dataLocation.localDetail" = "Tutti i tuoi dati (acquari, pesci, coralli, misurazioni) sono salvati localmente su questo dispositivo. Restano sempre disponibili — anche senza internet e senza account.";
+"dataLocation.syncTitle" = "Account e sincronizzazione";
+"dataLocation.syncDetail" = "Con un account, i tuoi dati vengono inoltre salvati nel cloud Sabi e sincronizzati tra i dispositivi. È una copia privata — solo tu ha accesso.";
+"dataLocation.accountState" = "Account";
+"dataLocation.accountLinked" = "Collegato";
+"dataLocation.accountNotLinked" = "Non collegato";
+"dataLocation.openScienceTitle" = "Contributo Open Science";
+"dataLocation.openScienceDetail" = "Se vuoi, puoi condividere i tuoi dati anche con il progetto Sabi Open Science. È una decisione volontaria e indipendente da account e sincronizzazione.";
+"dataLocation.manage" = "Puoi attivare o disattivare il contributo Open Science in qualsiasi momento nelle impostazioni dell'account.";
+"tankList.dataLocation" = "Dove sono i miei dati?";
